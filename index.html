@@ -409,6 +409,78 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 </div>
 
 <style>
+/* Claude chat */
+.chatmode .dmain{padding:0;max-width:none}.chatmode #pacts{display:none}
+.cl{display:grid;grid-template-columns:264px minmax(0,1fr);height:calc(100vh - 66px);min-height:380px;position:relative}
+.cl-side{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line);background:var(--bg2)}
+.cl-new{display:flex;align-items:center;gap:8px;margin:14px 12px 6px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-weight:500;color:inherit;cursor:pointer}
+.cl-new:hover{border-color:var(--acc)}.cl-new svg{width:18px;height:18px;color:var(--acc)}
+.cl-h{font-size:12px;color:var(--mute);padding:10px 20px 4px}
+.cl-list{flex:1;overflow-y:auto;padding:0 8px 8px}
+.cl-item{display:flex;align-items:center;border-radius:8px}.cl-item:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.cl-item.on{background:var(--acc-soft)}
+.cl-open{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;color:inherit;text-align:start;padding:8px 10px;cursor:pointer}
+.cl-open span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-x{opacity:0;border:0;background:none}.cl-item:hover .cl-x,.cl-item.on .cl-x,.cl-x:focus-visible{opacity:1}
+.cl-foot{border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:8px;font-size:13px}
+.cl-use{display:flex;justify-content:space-between;gap:8px;color:var(--mute);margin-bottom:4px;font-size:13px}
+.cl-link{display:flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-size:14px;color:inherit;padding:6px 4px;border-radius:6px;cursor:pointer;text-align:start}
+.cl-link:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.cl-link svg{width:17px;height:17px;color:var(--mute)}
+.cl-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+.cl-top{display:none}
+.cl-thread{flex:1;overflow-y:auto;padding:28px 16px 12px;overscroll-behavior:contain}
+.cl-col{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.cm{white-space:normal}.cm.u{align-self:flex-end;max-width:82%;background:var(--bg2);border:1px solid var(--line);padding:10px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.cm.a{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px}
+.av2,.cl-mark{width:30px;height:30px;border-radius:9px;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;flex:none}
+.av2 svg,.cl-mark svg{width:18px;height:18px}
+.cm.a .body{min-width:0;padding-top:3px}
+.md{line-height:1.75;font-size:15.5px;overflow-wrap:anywhere}.md p{margin:0 0 .75em}.md ul,.md ol{margin:0 0 .75em;padding-inline-start:1.4em}.md li{margin:.2em 0}
+.md h2,.md h3,.md h4{font-size:1.08em;margin:1.1em 0 .4em;font-weight:600}.md hr{border:0;border-top:1px solid var(--line);margin:1em 0}
+.md code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--bg2);border:1px solid var(--line);padding:0 5px;border-radius:5px}
+.md pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font-size:13px;text-align:left;margin:0 0 .75em}.md pre code{background:none;border:0;padding:0}
+.md table{border-collapse:collapse;margin:0 0 .75em;font-size:14px;display:block;overflow-x:auto;max-width:100%}.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:start}.md th{background:var(--bg2);font-weight:600}
+.md blockquote{border-inline-start:3px solid var(--line);padding-inline-start:12px;color:var(--mute);margin:0 0 .75em}
+.md>:last-child{margin-bottom:0}.md a{color:var(--acc)}
+.actcard{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 13px;margin:8px 0;font-size:14px;background:var(--card);max-width:520px}
+.actcard .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:1px}.actcard .ic svg{width:14px;height:14px}
+.actcard.ok .ic{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.actcard.bad .ic{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}.actcard.wait .ic{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.actcard b{font-weight:500;display:block}.actcard small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.cm-tools{display:flex;align-items:center;gap:6px;margin-top:6px;opacity:.75}.cm-tools .ibtn{border:0;background:none}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dots{display:inline-flex;gap:4px;padding:8px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1.2s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.cl-comp{padding:4px 16px 14px}
+.cl-box{max-width:760px;margin:0 auto;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 2px 14px rgb(0 0 0/.06);padding:12px 14px 8px;transition:border-color .15s}
+.cl-box:focus-within{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.cl-box textarea{display:block;border:0;outline:0;resize:none;width:100%;background:none;font:inherit;font-size:16px;line-height:1.55;max-height:220px;min-height:26px;padding:2px;color:inherit;box-shadow:none}
+.cl-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.cl-row select{width:auto;min-height:32px;border:0;background:none;font-size:13px;color:var(--mute);padding:2px 6px;border-radius:8px;cursor:pointer}.cl-row select:hover{background:var(--bg2)}
+.cl-send{margin-inline-start:auto;width:36px;height:36px;border-radius:11px;border:0;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;cursor:pointer;flex:none}
+.cl-send:disabled{opacity:.4;cursor:default}.cl-send svg{width:18px;height:18px}.cl-send .spin{border-color:color-mix(in srgb,var(--on-acc) 35%,transparent);border-top-color:var(--on-acc)}
+.cl-note{text-align:center;font-size:12px;color:var(--mute);margin-top:8px}
+.cl-empty{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 0;overflow-y:auto}
+.cl-hello{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(24px,4vw,34px);font-weight:500;margin-bottom:24px;padding:0 16px;text-align:center}
+.cl-hello .cl-mark{width:40px;height:40px;border-radius:12px}.cl-hello .cl-mark svg{width:24px;height:24px}
+.cl-sugg{max-width:760px;margin:4px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cl-sugg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;color:inherit;cursor:pointer}.cl-sugg button:hover{border-color:var(--acc)}
+.clbg{display:none}
+.aiq{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:8px 8px 8px 12px;margin-bottom:16px;box-shadow:0 2px 10px rgb(0 0 0/.04)}
+.aiq:focus-within{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.aiq input{border:0;outline:0;background:none;box-shadow:none;flex:1;min-width:0;font-size:15px;padding:6px 2px}
+@media(max-width:900px){
+ .cl{grid-template-columns:1fr}
+ .cl-side{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86vw);z-index:70;transform:translateX(105%);transition:transform .2s;box-shadow:0 0 40px rgb(0 0 0/.25);padding-top:env(safe-area-inset-top)}
+ .cl-side.open{transform:none}
+ .cl-side.open~.cl-main{pointer-events:none}
+ .cl:has(.cl-side.open) .clbg{display:block;position:fixed;inset:0;z-index:69;background:rgb(0 0 0/.35)}
+ .cl-top{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+ .cl-top b{flex:1;text-align:center;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .cl-top .ibtn{border:0;background:none}
+ .cl-thread{padding:18px 12px 8px}.cl-comp{padding:4px 10px 10px}.cl-x{opacity:1}
+ .cm{white-space:normal}.cm.u{max-width:88%}
+}
+@media(prefers-reduced-motion:reduce){.spin,.dots i{animation:none}.cl-side{transition:none}}
 /* calendar */
 .cal{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 .chead{display:flex;align-items:center;gap:8px;margin-bottom:14px}.chead h2{font-size:18px;flex:1;text-align:center}
@@ -527,7 +599,7 @@ const PERM_COLS = [['secretariat','מזכירות'],['leader','ראש/ת קבו�
 const EMPTY = () => ({ people:[], att:{ dates:[], rows:{} }, security:{ minLen:10, lockAfter:5, sessionHours:8 }, perms:{ secretariat:[], leader:[], member:[] }, secRoles:[],
   votes:[], tasks:[], groups:[], events:[], news:[], internal:[], meetings:[], deadlines:[], proposals:[], site:{ hero:null, photos:[] },
   election:{ title:'', phase:'nominations', closes:'', roles:{}, voted:0, myBallot:null, tally:{} },
-  ai:{ budget:101, spent:0, model:'sonnet', dailyCap:1.5, rules:{}, approvals:[], files:[], chat:[] }, requests:[], log:[] });
+  ai:{ budget:101, spent:0, model:'sonnet', dailyCap:1.5, rules:{}, approvals:[], myToday:0, connected:false }, aiChats:[], requests:[], log:[] });
 let DB = EMPTY();
 let PUB = { events:[], news:[], site:{ hero:null, photos:[] }, council:[] };
 let user = null;
@@ -620,6 +692,7 @@ const ICONS = {
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  up:'<path d="M12 19V5M5 12l7-7 7 7"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
   refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
@@ -819,12 +892,13 @@ async function logout() {
 const NAV = [
   ['עבודה שוטפת', [['dashboard','סקירה','grid'],['calendar','לוח שנה','calendar'],['votes','הצבעות','vote'],['tasks','משימות','board']]],
   ['מנהלת המועצה', [['members','חברי המועצה','users'],['groups','קבוצות','layers'],['elections','בחירות','ballot'],['attendance','נוכחות','clip']]],
-  ['כלים', [['ai','עוזר AI','spark','ai.use']]],
+  ['כלים', [['ai','Claude','spark','ai.use']]],
   ['ניהול המערכת', [['users','משתמשים וכניסה','key','users.manage'],['perms','תפקידים והרשאות','shield','users.manage'],['content','תוכן האתר','image','content.edit'],['security','אבטחה ויומן','lock','security.view']]],
 ];
 const PAGE = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, t, i, perm]) => [k, { t, i, perm }])));
 PAGE.me = { t:'האזור האישי', i:'user' };
-const TABS = ['dashboard','calendar','votes','tasks'];
+const TABS_BASE = ['dashboard','calendar','votes','tasks'];
+const tabs = () => can(user,'ai.use') ? ['dashboard','ai','votes','tasks'] : TABS_BASE;
 const allowed = k => PAGE[k] && (!PAGE[k].perm || can(user, PAGE[k].perm));
 const content = $('#content');
 let page = 'dashboard';
@@ -842,6 +916,7 @@ const greet = () => { const h = new Date().getHours(); return h < 5 ? 'לילה 
 function renderShell() {
   $('#dnav').innerHTML = navHTML();
   $('#sheetNav').innerHTML = navHTML() + `<div class="nsec"><h3>עוד</h3><a href="#me">${ico('user')}האזור האישי</a><a href="#schedule">${ico('clock')}מערכת שעות</a><a href="#home">${ico('globe')}לאתר הציבורי</a></div>`;
+  const TABS = tabs();
   $('#tabbar').innerHTML = TABS.map(k => `<a href="#${k}" class="${k === page ? 'on' : ''}">${ico(PAGE[k].i)}${PAGE[k].t}${badge(k)}</a>`).join('')
     + `<button data-act="openSheet" class="${TABS.includes(page) ? '' : 'on'}">${ico('more')}עוד</button>`;
   $('#uchip').innerHTML = `<a class="ulink" href="#me" title="האזור האישי">${av(user)}<span>${nm(user)}<small>${esc(user.id)}</small></span></a>
@@ -856,6 +931,9 @@ function renderDash(k) {
   page = allowed(k) || k === 'me' ? k : 'dashboard';
   renderShell();
   content.innerHTML = RENDER[page]();
+  const chat = page === 'ai' && aiTab === 'chat';
+  $('#app').classList.toggle('chatmode', chat);
+  if (chat) { fitChat(); toBottom(); const ta = $('#clIn'); if (ta) grow(ta); }
   document.title = `${PAGE[page].t} · מועצת התלמידים`;
 }
 const rerender = () => renderDash(page);
@@ -941,18 +1019,19 @@ function overview() {
   return `
   ${el.phase === 'voting' && canVoteSec(user) && !el.myBallot ? `<div class="banner">${ico('ballot')}<span><b>הבחירות למזכירות פתוחות.</b> כנציג/ת כיתה, הקול שלך נחוץ. ההצבעה נסגרת ${esc(rel(el.closes))}.</span><a class="btn sm" href="#elections">להצבעה</a></div>` : ''}
   ${todo.length ? `<div class="banner">${ico('shield')}<span><b>מחכה לטיפול שלך:</b> ${todo.map(([n, l, h]) => `<a href="${h}" style="color:inherit">${n} ${l}</a>`).join(' · ')}</span></div>` : ''}
+  ${can(user,'ai.use') && DB.ai.connected ? `<form class="aiq" data-form="aiQuick"><span class="cl-mark">${ico('spark')}</span><input id="aiQuickIn" placeholder="מה לעשות היום? למשל: תקבע אסיפה ליום שלישי ב־12:15" aria-label="בקשה ל־Claude" autocomplete="off"><button class="cl-send" aria-label="שליחה ל־Claude">${ico('up')}</button></form>` : ''}
   <div class="stats">
     <div class="stat ${pv.length ? 'hi' : ''}"><small>הצבעות שמחכות לך</small><b>${pv.length}</b><span>${openV.length} פתוחות כרגע</span></div>
     <div class="stat"><small>המשימות שלך</small><b>${mine.length}</b><span>${soon ? `${soon} עם יעד בשבוע הקרוב` : 'אין יעדים בשבוע הקרוב'}</span></div>
-    <div class="stat"><small>האסיפה הבאה</small><b>${nmt ? `${esc(wdShort(nmt.d))}, ${esc(dm(nmt.d))}` : '—'}</b><span>${nmt ? `${esc(nmt.t)} · ${esc(nmt.room)}` : 'עוד לא נקבעה'}</span></div>
+    <div class="stat"><small>האסיפה הבאה</small><b>${nmt ? `${esc(wdShort(nmt.d))}, ${esc(dm(nmt.d))}` : '—'}</b><span>${nmt ? esc([nmt.t, nmt.room].filter(Boolean).join(' · ')) : 'עוד לא נקבעה'}</span></div>
     <div class="stat ${hasAtt && abs >= CONFIG.maxAbsences ? 'bad' : ''}"><small>ההיעדרויות שלך</small><b>${hasAtt ? `${abs} מתוך ${CONFIG.maxAbsences}` : '—'}</b><span>${hasAtt ? 'היעדרויות לא מוצדקות במחצית' : 'אין רישום נוכחות'}</span></div>
   </div>
   <div class="cols">
     <div class="stack-y">
       ${nmt ? `<section class="card"><h2>האסיפה הבאה <a href="#calendar">ללוח השנה</a></h2>
         <div class="mhead"><div class="dbox"><small>${esc(fmt(nmt.d,{month:'short'}))}</small><b>${D(nmt.d).getDate()}</b></div>
-        <div><b>${esc(rel(nmt.d))}, ${esc(fmt(nmt.d,{weekday:'long'}))}</b><div class="meta" style="margin-top:2px"><span>${ico('clock')}${esc(nmt.t)}</span><span>${ico('pin')}${esc(nmt.room)}</span></div></div></div>
-        ${nmt.agenda.length ? `<p class="mute" style="font-size:14px;margin-top:16px">סדר היום</p><ol class="agenda">${nmt.agenda.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : `<p class="empty" style="margin-top:12px">סדר היום יפורסם יום לפני האסיפה.</p>`}
+        <div><b>${esc(rel(nmt.d))}, ${esc(fmt(nmt.d,{weekday:'long'}))}</b><div class="meta" style="margin-top:2px"><span>${ico('clock')}${esc(nmt.t)}</span>${nmt.room ? `<span>${ico('pin')}${esc(nmt.room)}</span>` : ''}</div></div></div>
+        ${(nmt.agenda || []).length ? `<p class="mute" style="font-size:14px;margin-top:16px">סדר היום</p><ol class="agenda">${nmt.agenda.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : `<p class="empty" style="margin-top:12px">סדר היום יפורסם יום לפני האסיפה.</p>`}
       </section>` : ''}
       <section class="card"><h2>הצבעות פתוחות <a href="#votes">לכל ההצבעות</a></h2>
         ${openV.length ? openV.map(v => { const did = v.voters.includes(user.id); return `<div class="li"><div class="t"><b>${esc(v.title)}</b><span>${esc(audLabel(v.aud))} · נסגרת ${esc(rel(v.closes))} · ${v.voters.length} מתוך ${audSize(v.aud)} הצביעו</span></div>${did ? '<span class="pill ok">הצבעת</span>' : eligible(v, user) ? '<a class="btn sm" href="#votes">להצבעה</a>' : '<span class="pill n">צפייה</span>'}</div>`; }).join('') : '<p class="empty">אין הצבעות פתוחות עבורך.</p>'}
@@ -995,16 +1074,20 @@ function myTTCard() {
 }
 ACT.openMyClass = b => { TT.cls = b.dataset.cls; TT.day = null; TT.data = null; try { localStorage.setItem('mt_cls', TT.cls); } catch {} location.hash = 'schedule'; };
 
+ACT.newMeeting = () => openDialog('אסיפה חדשה', `<div class="frow"><label class="f">תאריך<input type="date" id="mtD" value="${todayIso}" required></label><label class="f">שעה<input type="time" id="mtT" value="12:15" required></label></div>
+  <label class="f">איפה<input id="mtR" maxlength="40"></label>`, async () => { try { await act('meeting.save', { d:$('#mtD').value, t:$('#mtT').value, room:$('#mtR').value }); rerender(); toast('האסיפה נקבעה'); } catch { return false; } });
 function calItems(s) {
   return [
-    ...DB.meetings.filter(m => m.d === s).map(m => ({ k:'m', type:'אסיפה', title:'אסיפת מועצה', sub:`${m.t} · ${m.room}` })),
+    ...DB.meetings.filter(m => m.d === s).map(m => ({ k:'m', type:'אסיפה', title:'אסיפת מועצה', sub:[m.t, m.room].filter(Boolean).join(' · ') })),
     ...DB.events.filter(e => e.d === s).map(e => ({ k:'e', type:'אירוע', title:e.title, sub:`${e.t} · ${e.place}` })),
     ...DB.deadlines.filter(x => x.d === s).map(x => ({ k:'d', type:'דדליין', title:x.title, sub:'עד סוף היום' })),
   ];
 }
 function calendar() {
   const ldr = DB.groups.some(g => g.leader === user.id && g.rules.leaderEvents);
-  $('#pacts').innerHTML = can(user,'content.edit') ? `<button class="btn" data-act="editEvent">${ico('plus')}אירוע חדש</button>` : ldr ? `<button class="btn ghost" data-act="proposeEvent">${ico('plus')}הצעת אירוע</button>` : '';
+  const canMeet = can(user,'tasks.manage') || can(user,'attendance.mark');
+  $('#pacts').innerHTML = (canMeet ? `<button class="btn ghost" data-act="newMeeting">${ico('users')}אסיפה חדשה</button>` : '')
+    + (can(user,'content.edit') ? `<button class="btn" data-act="editEvent">${ico('plus')}אירוע חדש</button>` : ldr ? `<button class="btn ghost" data-act="proposeEvent">${ico('plus')}הצעת אירוע</button>` : '');
   const start = new Date(calY, calM, 1).getDay(), n = new Date(calY, calM + 1, 0).getDate();
   const cells = Array.from({ length:start }, () => '<div class="day out"></div>');
   for (let d = 1; d <= n; d++) {
@@ -1559,99 +1642,299 @@ document.addEventListener('submit', async e => {
 // Prices per million tokens (input / output) from Anthropic's pricing page, Dec 2026.
 // est = rough cost of one typical message here: ~6,000 tokens in (instructions + context), ~1,500 out.
 const MODELS = {
-  haiku:  { n:'Claude Haiku 5.5',  price:'$0.10 / $0.50', use:'שאלות קצרות, ניסוח, סיכום', est:0.0014 },
-  sonnet: { n:'Claude Sonnet 5.5', price:'$2 / $10',      use:'ברירת המחדל: תכנון, מסמכים, מצגות', est:0.027 },
-  opus:   { n:'Claude Opus 5.5',   price:'$4 / $20',      use:'פרויקטים גדולים, רק באישור מנהל/ת', est:0.054 },
+  haiku:  { n:'Claude Haiku 5.5',  s:'Haiku 5.5',  price:'$0.10 / $0.50', use:'מהיר וזול: שאלות קצרות, ניסוח, סיכום', est:0.0014 },
+  sonnet: { n:'Claude Sonnet 5.5', s:'Sonnet 5.5', price:'$2 / $10',      use:'ברירת המחדל: תכנון, מסמכים, עבודה עם המערכת', est:0.027 },
+  opus:   { n:'Claude Opus 5.5',   s:'Opus 5.5',   price:'$4 / $20',      use:'הכי חזק: פרויקטים גדולים', est:0.054 },
 };
 let aiTab = 'chat', aiModel = null;
-const aiToday = id => DB.ai.chat.filter(m => m.uid === id && m.role === 'ai' && m.at?.slice(0,10) === todayIso).reduce((a, m) => a + (m.cost || 0), 0);
+const CH = { id:null, title:'', msgs:[], busy:false, draft:'', loading:false };
+const money = n => `$${(+n || 0).toFixed(2)}`;
+const opusOff = () => DB.ai.rules?.opusNeedsAdmin && user.sys !== 'admin';
+function pickModel() {
+  if (!aiModel) { try { aiModel = localStorage.getItem('mt_model'); } catch {} }
+  if (!MODELS[aiModel] || (aiModel === 'opus' && opusOff())) aiModel = DB.ai.model || 'sonnet';
+  return aiModel;
+}
+
+/* ----- a small, safe Markdown renderer for Claude's answers (everything is escaped first) ----- */
+function md(src) {
+  const code = [];
+  src = String(src || '').replace(/```[^\n]*\n?([\s\S]*?)(?:```|$)/g, (_, c) => `\n\u0000${code.push(`<pre dir="ltr"><code>${esc(c.replace(/\n$/, ''))}</code></pre>`) - 1}\u0000\n`);
+  const inl = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])[*_]([^*_\n]+?)[*_](?=[\s).,!?:;]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const L = src.split('\n'), out = [];
+  let para = [];
+  const flush = () => { if (para.length) { out.push(`<p>${para.map(inl).join('<br>')}</p>`); para = []; } };
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i], m = l.match(/^\u0000(\d+)\u0000$/);
+    if (m) { flush(); out.push(code[+m[1]]); continue; }
+    if (!l.trim()) { flush(); continue; }
+    let h = l.match(/^(#{1,4})\s+(.*)/);
+    if (h) { flush(); out.push(`<h${Math.min(4, h[1].length + 1)}>${inl(h[2])}</h${Math.min(4, h[1].length + 1)}>`); continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { flush(); out.push('<hr>'); continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|[\s:|-]+\|\s*$/.test(L[i + 1] || '')) {
+      flush(); const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inl(c.trim()));
+      let t = `<table><thead><tr>${cells(l).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`; i += 2;
+      while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) { t += `<tr>${cells(L[i]).map(c => `<td>${c}</td>`).join('')}</tr>`; i++; }
+      out.push(t + '</tbody></table>'); i--; continue;
+    }
+    const li = l.match(/^\s*([-*•]|\d+[.)])\s+(.*)/);
+    if (li) {
+      flush(); const ol = /\d/.test(li[1]), items = [];
+      while (i < L.length) { const x = L[i].match(/^\s*([-*•]|\d+[.)])\s+(.*)/); if (!x || /\d/.test(x[1]) !== ol) break; items.push(inl(x[2])); i++; }
+      i--; out.push(`<${ol ? 'ol' : 'ul'}>${items.map(x => `<li>${x}</li>`).join('')}</${ol ? 'ol' : 'ul'}>`); continue;
+    }
+    if (/^>\s?/.test(l)) { flush(); out.push(`<blockquote>${inl(l.replace(/^>\s?/, ''))}</blockquote>`); continue; }
+    para.push(l);
+  }
+  flush();
+  return out.join('');
+}
+
+/* ----- the AI page: a Claude-style chat for approved members; settings for the administrator ----- */
 function ai() {
   DB.ai.rules ||= { autoTasks:true, autoInternalEvents:true, opusNeedsAdmin:true };
-  aiModel ||= DB.ai.model;
-  const tabs = [['chat','שיחה'],['files','קבצים שנוצרו'],['pc','חיבור למחשב'], ...(user.sys === 'admin' ? [['settings','הגדרות ותקציב']] : [])];
-  return `<div class="tabs2">${tabs.map(([k, l]) => `<button data-act="aiTab" data-t="${k}" class="${aiTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    ${aiTab === 'chat' ? aiChat() : aiTab === 'files' ? aiFiles() : aiTab === 'pc' ? aiPc() : aiSettings()}`;
+  if (aiTab !== 'chat') {
+    const back = `<button class="btn ghost sm" data-act="aiTab" data-t="chat" style="margin-bottom:14px">${ico('chevR')}חזרה לשיחה</button>`;
+    return back + (aiTab === 'pc' ? aiPc() : aiSettings());
+  }
+  return chatUI();
 }
-function aiChat() {
-  const left = Math.max(0, DB.ai.budget - DB.ai.spent);
-  return `<p class="flag info">העוזר עוד לא מחובר. כדי לחבר אותו צריך להכניס את מפתח ה־API שלך לשרת (לא בצ׳אט). אחרי זה Claude יענה כאן, עם התקציב והמגבלות שמוגדרים בלשונית ״הגדרות ותקציב״.</p>
-  <div class="cols">
-    <section class="card" style="display:flex;flex-direction:column;min-height:320px">
-      <h2>שיחה עם העוזר <span class="pill n">${esc(MODELS[aiModel].n)}</span></h2>
-      <div style="flex:1;display:grid;place-items:center"><p class="empty" style="text-align:center">כאן תופיע השיחה.<br>למשל: "תכין מצגת קצרה לאסיפה", "תעזור לתכנן את יריד הספרים".</p></div>
-      <form style="display:flex;gap:8px;margin-top:14px;align-items:end" onsubmit="return false">
-        <textarea rows="2" style="min-height:48px" placeholder="יהיה זמין אחרי חיבור העוזר" disabled></textarea>
-        <button class="btn" type="button" disabled aria-label="שליחה">${ico('send','flip')}</button>
-      </form>
+function hello() {
+  const h = new Date().getHours();
+  return `${h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'}, ${esc(first(user))}`;
+}
+const SUGG = ['מה המשימות הפתוחות שלי?', 'תקבע אסיפה ליום שלישי הבא ב־12:15', 'תכין סדר יום לאסיפה הקרובה', 'תנסח הודעה לתלמידים על יריד חנוכה'];
+function chatUI() {
+  const m = pickModel(), cap = DB.ai.dailyCap, used = DB.ai.myToday || 0, admin = user.sys === 'admin';
+  const waiting = can(user,'ai.approve') ? DB.ai.approvals.length : 0;
+  const list = (DB.aiChats || []).map(c => `<div class="cl-item${c.id === CH.id ? ' on' : ''}">
+      <button class="cl-open" data-act="aiOpen" data-id="${esc(c.id)}" title="${esc(c.title)}"><span>${esc(c.title)}</span></button>
+      <button class="ibtn sm cl-x" data-act="aiMenu" data-id="${esc(c.id)}" aria-label="אפשרויות לשיחה">${ico('more')}</button></div>`).join('');
+  const comp = `<form class="cl-comp" data-form="aiSend"><div class="cl-box">
+      <textarea id="clIn" rows="1" placeholder="${CH.msgs.length ? 'תשובה ל־Claude…' : 'במה אפשר לעזור?'}" aria-label="הודעה ל־Claude" ${DB.ai.connected ? '' : 'disabled'}>${esc(CH.draft)}</textarea>
+      <div class="cl-row">
+        <select id="clModel" data-change="aiModel" aria-label="מודל">${Object.entries(MODELS).map(([k, x]) => `<option value="${k}" ${k === m ? 'selected' : ''} ${k === 'opus' && opusOff() ? 'disabled' : ''}>${x.s}</option>`).join('')}</select>
+        <button class="cl-send" type="submit" aria-label="שליחה" ${CH.busy || !DB.ai.connected ? 'disabled' : ''}>${CH.busy ? '<span class="spin"></span>' : ico('up')}</button>
+      </div></div>
+      <p class="cl-note">${DB.ai.connected ? 'Claude יכול לטעות. כדאי לבדוק דברים חשובים, ושינויים במערכת נרשמים ביומן.' : 'העוזר עוד לא מחובר לשרת.'}</p></form>`;
+  return `<div class="cl" id="cl">
+    <div class="clbg" data-act="aiSide"></div>
+    <aside class="cl-side" id="clSide">
+      <button class="cl-new" data-act="aiNew">${ico('plus')}שיחה חדשה</button>
+      <p class="cl-h">השיחות שלך</p>
+      <div class="cl-list">${list || '<p class="note-s" style="padding:6px 10px">עוד אין שיחות.</p>'}</div>
+      <div class="cl-foot">
+        ${admin ? `<div><div class="cl-use"><span>החודש</span><span dir="ltr">${money(DB.ai.spent)} / ${money(DB.ai.budget)}</span></div><div class="bar"><i style="width:${Math.min(100, DB.ai.spent / DB.ai.budget * 100)}%;background:var(--acc)"></i></div></div>`
+          : `<div><div class="cl-use"><span>השימוש שלך היום</span><span dir="ltr">${money(used)} / ${money(cap)}</span></div><div class="bar"><i style="width:${Math.min(100, used / cap * 100)}%;background:var(--acc)"></i></div></div>`}
+        ${admin ? `<button class="cl-link" data-act="aiTab" data-t="settings">${ico('shield')}הגדרות ותקציב${waiting ? ` <span class="pill warn">${waiting}</span>` : ''}</button>` : ''}
+        <button class="cl-link" data-act="aiTab" data-t="pc">${ico('monitor')}עבודה עם המחשב</button>
+      </div>
+    </aside>
+    <section class="cl-main">
+      <div class="cl-top"><button class="ibtn" data-act="aiSide" aria-label="השיחות שלך">${ico('menu')}</button><b>${esc(CH.id ? CH.title : 'שיחה חדשה')}</b><button class="ibtn" data-act="aiNew" aria-label="שיחה חדשה">${ico('plus')}</button></div>
+      ${CH.loading ? '<div class="cl-empty"><span class="spin" style="margin:auto"></span></div>'
+        : CH.msgs.length ? `<div class="cl-thread" id="clThread"><div class="cl-col">${CH.msgs.map(msgHtml).join('')}</div></div>${comp}`
+        : `<div class="cl-empty"><h2 class="cl-hello"><span class="cl-mark">${ico('spark')}</span>${hello()}</h2>${comp}
+            <div class="cl-sugg">${SUGG.map(s => `<button type="button" data-act="aiSugg">${esc(s)}</button>`).join('')}</div></div>`}
     </section>
-    <div class="stack-y">
-      <section class="card"><h2>תקציב החודש</h2>
-        <div class="bar" style="height:10px"><i style="width:${Math.min(100, DB.ai.spent / DB.ai.budget * 100)}%;background:var(--acc)"></i></div>
-        <p style="margin-top:8px"><b>$${DB.ai.spent.toFixed(2)}</b> <span class="mute">מתוך $${DB.ai.budget} לחודש · נשארו $${left.toFixed(2)}</span></p>
-        <p class="note-s">מגבלה יומית לכל משתמש/ת: $${DB.ai.dailyCap.toFixed(2)}.</p></section>
-      <section class="card"><h2>מודל</h2><div class="opts">${Object.entries(MODELS).map(([k, m]) => { const off = k === 'opus' && DB.ai.rules?.opusNeedsAdmin && user.sys !== 'admin';
-        return `<label class="opt" style="${off ? 'opacity:.55' : ''}"><input type="radio" name="aiModel" value="${k}" data-change="aiModel" ${aiModel === k ? 'checked' : ''} ${off ? 'disabled' : ''}><span><b style="font-weight:500">${m.n}</b><br><span class="note-s">${m.use} · <span dir="ltr">${m.price}</span> למיליון טוקנים</span></span></label>`; }).join('')}</div></section>
-      ${can(user,'ai.approve') && DB.ai.approvals.length ? `<section class="card"><h2>ממתין לאישור שלך</h2>${DB.ai.approvals.map(a => `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-weight:400">${esc(a.what)}</b><span>ביקש/ה ${esc(P(a.by)?.name || '')} · ${esc(dmt(a.at))}</span></div><span class="rowacts"><button class="btn sm" data-act="aiApprove" data-id="${esc(a.id)}">אישור</button><button class="btn sm ghost" data-act="aiReject" data-id="${esc(a.id)}">דחייה</button></span></div>`).join('')}</section>` : ''}
-      <section class="card"><h2>על מה העוזר יענה</h2><ul class="rules">
-        <li class="ok">עבודת המועצה: אירועים, תכניות, מצגות, מסמכים, ניסוח וסיכומים</li>
-        <li class="ok">משימות ואירועים פנימיים: נוצרים מיד ונרשמים ביומן</li>
-        <li>שינויים באתר הציבורי: רק אחרי אישור של מנהל/ת</li>
-        <li>משתמשים, סיסמאות והרשאות: העוזר לא נוגע בהם</li>
-        <li>נושאים שלא קשורים למועצה: העוזר יפנה בנימוס חזרה לעבודה</li></ul></section>
-    </div>
   </div>`;
 }
-function aiFiles() {
-  return `<section class="card"><h2>קבצים שהעוזר יצר</h2>
-    ${DB.ai.files.map(f => `<div class="li"><span class="ibtn sm" style="border:0;background:var(--acc-soft);color:var(--acc)">${ico('file')}</span><div class="t"><b>${esc(f.name)}</b><span>${esc(P(f.by)?.name || '')} · ${esc(dmt(f.at))}</span></div><button class="btn sm ghost" disabled title="יעבוד אחרי חיבור השרת">הורדה</button></div>`).join('') || '<p class="empty">עוד לא נוצרו קבצים.</p>'}
-    <p class="note-s" style="margin-top:12px">העוזר יוצר קבצי PowerPoint, Word, Excel ו־PDF בעזרת יכולות יצירת הקבצים של Claude. הקבצים נשמרים כאן להורדה ונפתחים בתוכנות הרגילות.</p></section>`;
+function actHtml(a) {
+  const st = a.running ? 'run' : !a.ok ? 'bad' : a.pending ? 'wait' : 'ok';
+  return `<div class="actcard ${st}"><span class="ic">${st === 'run' ? '<span class="spin"></span>' : ico(st === 'ok' ? 'check' : st === 'wait' ? 'clock' : 'x')}</span>
+    <span><b>${esc(a.label || '')}</b>${st === 'bad' || st === 'wait' ? `<small>${esc(a.msg || '')}</small>` : ''}</span></div>`;
 }
+function msgHtml(m, i) {
+  if (m.role === 'user') return `<div class="cm u">${esc(m.text)}</div>`;
+  const parts = (m.parts || []).map(p => p.type === 'action' ? actHtml(p) : `<div class="md">${md(p.text)}</div>`).join('');
+  const live = m.streaming;
+  return `<div class="cm a"><span class="av2">${ico('spark')}</span><div class="body">
+    ${parts || (live ? '<div class="md"><span class="dots"><i></i><i></i><i></i></span></div>' : '')}
+    ${m.error ? `<p class="flag bad" style="margin-top:6px">${esc(m.error)}</p>` : ''}
+    ${!live && (m.parts || []).some(p => p.type === 'text') ? `<div class="cm-tools"><button class="ibtn sm" data-act="aiCopy" data-i="${i}" aria-label="העתקה" title="העתקה">${ico('copy')}</button>${m.model ? `<span class="note-s">${esc(MODELS[m.model]?.s || '')}</span>` : ''}</div>` : ''}
+  </div></div>`;
+}
+// Keep the chat as tall as the screen allows (between the top bar and, on phones, the bottom tabs)
+function fitChat() {
+  const cl = $('#cl'); if (!cl) return;
+  const top = cl.getBoundingClientRect().top + scrollY, tb = $('#tabbar'), tbh = tb && getComputedStyle(tb).display !== 'none' ? tb.offsetHeight : 0;
+  cl.style.height = Math.max(380, innerHeight - top - tbh) + 'px';
+}
+addEventListener('resize', fitChat);
+const thread = () => $('#clThread');
+const atBottom = () => { const t = thread(); return !t || t.scrollHeight - t.scrollTop - t.clientHeight < 80; };
+const toBottom = () => { const t = thread(); if (t) t.scrollTop = t.scrollHeight; };
+function paintChat() {
+  if (page !== 'ai' || aiTab !== 'chat') return;
+  const stick = atBottom();
+  content.innerHTML = chatUI(); fitChat(); paintIcons(content);
+  const ta = $('#clIn'); if (ta) { grow(ta); }
+  if (stick) toBottom();
+}
+// Update only the last message while Claude is writing, so scrolling and typing are not interrupted
+let paintQueued = false;
+function paintLast() {
+  if (paintQueued) return; paintQueued = true;
+  requestAnimationFrame(() => {
+    paintQueued = false;
+    const col = $('#clThread .cl-col'); if (!col) return paintChat();
+    const stick = atBottom(), last = col.lastElementChild, i = CH.msgs.length - 1;
+    const tmp = document.createElement('div'); tmp.innerHTML = msgHtml(CH.msgs[i], i); paintIcons(tmp);
+    last.replaceWith(tmp.firstElementChild);
+    if (stick) toBottom();
+  });
+}
+const grow = ta => { ta.style.height = 'auto'; ta.style.height = Math.min(220, ta.scrollHeight) + 'px'; };
+document.addEventListener('input', e => { if (e.target.id === 'clIn') { CH.draft = e.target.value; grow(e.target); } });
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'clIn' || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  if (matchMedia('(pointer:coarse)').matches) return;        // on phones Enter makes a new line; the button sends
+  e.preventDefault(); e.target.form.requestSubmit();
+});
+document.addEventListener('submit', e => {
+  if (!e.target.closest('[data-form="aiSend"]')) return;
+  e.preventDefault(); const t = CH.draft.trim(); if (t) sendAI(t);
+});
+
+async function sendAI(text) {
+  if (CH.busy) return;
+  CH.busy = true; CH.draft = '';
+  CH.msgs.push({ role:'user', text });
+  const reply = { role:'assistant', parts:[], streaming:true, model:pickModel() };
+  CH.msgs.push(reply); paintChat(); toBottom();
+  const fail = msg => { reply.error = msg; };
+  try {
+    const r = await fetch(CONFIG.api + '/api/ai/chat', { method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer ' + TOKEN }, body: JSON.stringify({ text, chat:CH.id, model:pickModel() }) });
+    if (!(r.headers.get('content-type') || '').includes('event-stream')) {
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { keepToken(null); location.hash = 'login'; return; }
+      fail(d.error || 'משהו השתבש');
+    } else {
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        buf += dec.decode(value, { stream:true });
+        let k;
+        while ((k = buf.indexOf('\n\n')) >= 0) {
+          const line = buf.slice(0, k); buf = buf.slice(k + 2);
+          if (!line.startsWith('data: ')) continue;
+          let ev; try { ev = JSON.parse(line.slice(6)); } catch { continue; }
+          if (ev.t === 'start') {
+            const isNew = !CH.id; CH.id = ev.chat; reply.model = ev.model;
+            if (isNew) { CH.title = ev.title; DB.aiChats = [{ id:ev.chat, title:ev.title }, ...(DB.aiChats || []).filter(c => c.id !== ev.chat)]; paintChat(); }
+          } else if (ev.t === 'text') {
+            let p = reply.parts[reply.parts.length - 1];
+            if (!p || p.type !== 'text') reply.parts.push(p = { type:'text', text:'' });
+            p.text += ev.v; paintLast();
+          } else if (ev.t === 'tool') { reply.parts.push({ type:'action', running:true, id:ev.id, label:ev.label }); paintLast(); }
+          else if (ev.t === 'tool_done') { const i = reply.parts.findIndex(p => p.id === ev.id); const a = { type:'action', ...ev }; if (i >= 0) reply.parts[i] = a; else reply.parts.push(a); paintLast(); }
+          else if (ev.t === 'error') fail(ev.msg);
+          else if (ev.t === 'done') DB.ai.myToday = ev.today;
+        }
+      }
+    }
+  } catch { fail('החיבור נקטע. אם Claude כבר התחיל לעבוד, אפשר לפתוח את השיחה מחדש ולראות מה נשמר.'); }
+  finally {
+    reply.streaming = false; reply.parts = reply.parts.filter(p => p.type !== 'text' || p.text.trim());
+    CH.busy = false;
+    const changed = reply.parts.some(p => p.type === 'action' && p.ok);
+    try { await refresh(); } catch {}
+    if (page === 'ai') paintChat();
+    if (changed) renderShell();                 // counts in the menu may have changed
+  }
+}
+async function openChat(id) {
+  if (CH.busy) return toast('רגע, Claude עוד עונה');
+  CH.id = id; CH.loading = true; CH.msgs = []; paintChat(); closeSide();
+  try { const c = await api('/api/ai/get', { id }); CH.title = c.title; CH.msgs = c.msgs; if (MODELS[c.model]) aiModel = c.model; }
+  catch (e) { toast(e.message); CH.id = null; }
+  CH.loading = false; paintChat(); toBottom();
+}
+const closeSide = () => $('#clSide')?.classList.remove('open');
+function newChat() { if (CH.busy) return toast('רגע, Claude עוד עונה'); Object.assign(CH, { id:null, title:'', msgs:[], draft:'' }); paintChat(); closeSide(); $('#clIn')?.focus(); }
+
 function aiPc() {
-  return `<section class="card"><h2>שתי דרכים לעבוד עם זה במחשב</h2>
-    <h3 style="font-size:16px;margin-top:6px">1. הכי פשוט: להוריד את הקבצים</h3>
-    <p class="mute" style="margin-top:4px">מבקשים מהעוזר כאן מצגת או מסמך, מורידים מ״קבצים שנוצרו״ ופותחים ב־PowerPoint או ב־Word לעריכה אחרונה. מתאים לכולם.</p>
-    <h3 style="font-size:16px;margin-top:18px">2. לפרויקטים גדולים: Claude Code במחשב</h3>
-    <p class="mute" style="margin-top:4px">Claude Code עובד ישירות על תיקייה במחשב: יכול לבנות אתר, לסדר קבצים ולהריץ קוד. משתמשים בו רק בפרויקטים של המועצה, ורק מי שקיבל/ה מפתח אישי מהמנהל/ת.</p>
+  return `<section class="card"><h2>עבודה עם המחשב</h2>
+    <h3 style="font-size:16px;margin-top:6px">מסמכים ומצגות</h3>
+    <p class="mute" style="margin-top:4px">מבקשים מ־Claude כאן את התוכן (סדר יום, הודעה, תוכן לשקפים), מעתיקים עם כפתור ההעתקה שמתחת לתשובה ומדביקים ב־Word, ב־PowerPoint או ב־Google Docs.</p>
+    <h3 style="font-size:16px;margin-top:18px">לפרויקטים גדולים: Claude Code במחשב</h3>
+    <p class="mute" style="margin-top:4px">Claude Code עובד ישירות על תיקייה במחשב: יכול לבנות אתר, לסדר קבצים ולהריץ קוד. רק לפרויקטים של המועצה, ורק מי שקיבל/ה מפתח אישי מהמנהל/ת.</p>
     <ol class="agenda" style="margin-top:10px">
-      <li>המנהל/ת יוצר/ת לך מפתח אישי ב־Claude Console, בתוך סביבת העבודה (Workspace) של המועצה. לסביבה הזאת יש מגבלת הוצאה חודשית, כך שאי אפשר לחרוג מהתקציב.</li>
+      <li>המנהל/ת יוצר/ת לך מפתח אישי ב־Claude Console, בתוך סביבת העבודה (Workspace) של המועצה, שיש לה מגבלת הוצאה חודשית.</li>
       <li>מתקינים את Claude Code לפי ההוראות הרשמיות: <a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">docs.claude.com</a>.</li>
       <li>פותחים תיקייה נפרדת לפרויקט של המועצה ומפעילים את Claude Code רק בתוכה.</li>
       <li>מסיימים? המנהל/ת יכול/ה לבטל את המפתח בכל רגע.</li></ol>
-    <p class="flag bad" style="margin-top:14px">המפתח הוא כמו סיסמה לכרטיס אשראי של המועצה. לא שולחים אותו בווטסאפ, לא מצלמים אותו ולא מדביקים אותו בצ׳אט. מי שעוזב/ת את המועצה, המפתח שלו/ה מבוטל.</p></section>`;
+    <p class="flag bad" style="margin-top:14px">מפתח API הוא כמו סיסמה לכרטיס אשראי של המועצה. לא שולחים אותו בווטסאפ, לא מצלמים אותו ולא מדביקים אותו בצ׳אט.</p></section>`;
 }
 function aiSettings() {
   const cands = DB.people.filter(p => p.status !== 'staff');
-  const r = DB.ai.rules;
-  return `<div class="grid2">
-    <section class="card"><h2>מי משתמש בעוזר</h2><p class="note-s" style="margin-bottom:8px">צריך גם את ההרשאה "שימוש בעוזר ה־AI" לדרג שלו/ה (כרגע: ${PERM_COLS.filter(([c]) => DB.perms[c].includes('ai.use')).map(([, l]) => l).join(', ') || 'רק מנהלים'}).</p>
-      ${cands.map(p => `<label class="check" style="min-height:40px"><input type="checkbox" data-change="aiAccess" data-id="${p.id}" ${p.ai ? 'checked' : ''} ${p.sys === 'admin' ? 'disabled' : ''}> ${esc(p.name)}${p.role || p.status ? ` <span class="mute">· ${esc(p.role || STATUS[p.status])}</span>` : ''}${p.ai && !can(p,'ai.use') && p.sys !== 'admin' ? ' <span class="pill warn">אין הרשאה לדרג</span>' : ''}</label>`).join('')}</section>
-    <section class="card"><h2>תקציב ומגבלות</h2><form data-form="aiSet" style="display:grid;gap:12px">
+  const r = DB.ai.rules, users = DB.people.filter(p => p.ai || p.sys === 'admin');
+  return `${DB.ai.approvals.length ? `<section class="card" style="margin-bottom:16px"><h2>מחכה לאישור שלך</h2>${DB.ai.approvals.map(a => `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-weight:400">${esc(a.what)}</b><span>ביקש/ה ${esc(P(a.by)?.name || '')} דרך Claude · ${esc(dmt(a.at))}</span></div><span class="rowacts"><button class="btn sm" data-act="aiApprove" data-id="${esc(a.id)}">אישור</button><button class="btn sm ghost" data-act="aiReject" data-id="${esc(a.id)}">דחייה</button></span></div>`).join('')}</section>` : ''}
+  <div class="grid2">
+    <section class="card"><h2>מי משתמש ב־Claude <span class="note-s">${users.length}</span></h2><p class="note-s" style="margin-bottom:8px">צריך גם את ההרשאה "שימוש בעוזר ה־AI" לדרג שלו/ה (כרגע: ${PERM_COLS.filter(([c]) => DB.perms[c].includes('ai.use')).map(([, l]) => l).join(', ') || 'רק מנהלים'}). Claude פועל עם אותן הרשאות בדיוק של מי שמדבר/ת איתו.</p>
+      <div style="max-height:420px;overflow-y:auto">${cands.map(p => `<label class="check" style="min-height:40px"><input type="checkbox" data-change="aiAccess" data-id="${p.id}" ${p.ai || p.sys === 'admin' ? 'checked' : ''} ${p.sys === 'admin' ? 'disabled' : ''}> ${esc(p.name)}${p.role || p.status ? ` <span class="mute">· ${esc(p.role || STATUS[p.status])}</span>` : ''}${p.ai && !can(p,'ai.use') && p.sys !== 'admin' ? ' <span class="pill warn">אין הרשאה לדרג</span>' : ''}</label>`).join('')}</div></section>
+    <section class="card"><h2>תקציב ומגבלות</h2>
+      <div class="cl-use" style="margin-bottom:6px"><span>השתמשו החודש</span><span dir="ltr">${money(DB.ai.spent)} / ${money(DB.ai.budget)}</span></div>
+      <div class="bar" style="height:8px;margin-bottom:16px"><i style="width:${Math.min(100, DB.ai.spent / DB.ai.budget * 100)}%;background:var(--acc)"></i></div>
+      <form data-form="aiSet" style="display:grid;gap:12px">
       <label class="f">תקציב חודשי ($)<input type="number" id="aiBudget" min="1" step="1" value="${DB.ai.budget}"></label>
-      <label class="f">מגבלה יומית לכל משתמש/ת ($)<input type="number" id="aiDaily" min="0.1" step="0.1" value="${DB.ai.dailyCap}"></label>
+      <label class="f">מגבלה יומית לכל משתמש/ת ($, מנהלים בלי מגבלה יומית)<input type="number" id="aiDaily" min="0.1" step="0.1" value="${DB.ai.dailyCap}"></label>
       <label class="f">מודל ברירת מחדל<select id="aiDefault">${Object.entries(MODELS).map(([k, m]) => `<option value="${k}" ${DB.ai.model === k ? 'selected' : ''}>${m.n}</option>`).join('')}</select></label>
       <label class="check"><input type="checkbox" id="aiOpus" ${r.opusNeedsAdmin ? 'checked' : ''}> Opus רק למנהלים</label>
-      <label class="check"><input type="checkbox" id="aiTasks" ${r.autoTasks ? 'checked' : ''}> העוזר יכול ליצור משימות בלי אישור</label>
-      <label class="check"><input type="checkbox" id="aiEvents" ${r.autoInternalEvents ? 'checked' : ''}> העוזר יכול להוסיף אירועים ללוח הפנימי בלי אישור</label>
+      <label class="check"><input type="checkbox" id="aiTasks" ${r.autoTasks !== false ? 'checked' : ''}> Claude יכול ליצור משימות בלי אישור</label>
+      <label class="check"><input type="checkbox" id="aiEvents" ${r.autoInternalEvents !== false ? 'checked' : ''}> Claude יכול לקבוע אסיפות ודדליינים בלוח הפנימי בלי אישור</label>
       <div><button class="btn" type="submit">שמירה</button></div></form></section>
   </div>
+  <section class="card"><h2>מה Claude יכול לעשות</h2><ul class="rules">
+    <li class="ok">לענות, לתכנן ולנסח: אירועים, סדרי יום, סיכומים, הודעות</li>
+    <li class="ok">משימות, הצבעות, נוכחות, אסיפות ודדליינים: רק אם למי שמבקש/ת יש הרשאה לזה בעצמו/ה</li>
+    <li>אירועים והודעות באתר הציבורי: נשלחים לאישור שלך (למנהלים זה מתבצע מיד)</li>
+    <li>משתמשים, סיסמאות, הרשאות ופתקי הצבעה: Claude לא נוגע בהם ולא רואה אותם</li>
+    <li>כל שינוי שנעשה דרך Claude נרשם ביומן עם הסימון "דרך עוזר ה־AI"</li></ul></section>
   <section class="card"><h2>כמה זה מספיק</h2>
     <div class="scroll"><table class="tbl"><thead><tr><th>מודל</th><th>מחיר למיליון טוקנים (קלט / פלט)</th><th>הודעה טיפוסית</th><th>הודעות ב־$${DB.ai.budget}</th></tr></thead><tbody>
     ${Object.values(MODELS).map(m => `<tr><td>${m.n}</td><td dir="ltr" style="text-align:end">${m.price}</td><td dir="ltr" style="text-align:end">~$${m.est < 0.01 ? m.est.toFixed(4) : m.est.toFixed(3)}</td><td>כ־${Math.round(DB.ai.budget / m.est).toLocaleString('he-IL')}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="note-s" style="margin-top:8px">הערכה להודעה עם כ־6,000 טוקנים של הקשר ו־1,500 של תשובה. יצירת מצגת עולה יותר, בערך <span dir="ltr">$0.10–$0.20</span> ב־Sonnet. המגבלה החודשית האמיתית מוגדרת גם ב־Claude Console, כך שגם אם משהו פה ישתבש, אי אפשר לעבור את התקציב.</p></section>`;
+    <p class="note-s" style="margin-top:8px">הערכה להודעה עם כ־6,000 טוקנים של הקשר ו־1,500 של תשובה. העלות האמיתית של כל הודעה נספרת בשרת. כדאי להגדיר מגבלת הוצאה חודשית גם ב־Claude Console, כדי שגם אם משהו פה ישתבש, אי אפשר לעבור את התקציב.</p></section>`;
 }
 Object.assign(ACT, {
-  aiTab: b => { aiTab = b.dataset.t; content.innerHTML = ai(); },
-  aiModel: b => { aiModel = b.value; content.innerHTML = ai(); },
-  aiAccess: async b => { try { await act('ai.access', { id:b.dataset.id, on:b.checked }); content.innerHTML = ai(); } catch { b.checked = !b.checked; } },
-  aiApprove: async b => { try { await act('ai.decide', { id:b.dataset.id, approve:true }); rerender(); } catch {} },
+  aiTab: b => { aiTab = b.dataset.t; rerender(); },
+  aiModel: b => { aiModel = b.value; try { localStorage.setItem('mt_model', aiModel); } catch {} },
+  aiNew: () => newChat(),
+  aiOpen: b => openChat(b.dataset.id),
+  aiSide: () => $('#clSide')?.classList.toggle('open'),
+  aiSugg: b => sendAI(b.textContent),
+  aiCopy: b => { const m = CH.msgs[+b.dataset.i]; copy((m.parts || []).filter(p => p.type === 'text').map(p => p.text).join('\n\n'), 'התשובה הועתקה'); },
+  aiMenu: b => {
+    const c = (DB.aiChats || []).find(x => x.id === b.dataset.id); if (!c) return;
+    openDialog('השיחה', `<label class="f">שם השיחה<input id="chName" value="${esc(c.title)}" maxlength="60"></label>
+      <button type="button" class="btn ghost danger sm" data-act="aiDel" data-id="${esc(c.id)}" style="justify-self:start">${ico('trash')}מחיקת השיחה</button>`,
+      async () => { const t = $('#chName').value.trim(); if (!t || t === c.title) return; try { await act('ai.chatRename', { id:c.id, title:t }); if (CH.id === c.id) CH.title = t; paintChat(); } catch { return false; } });
+    paintIcons(dlgForm);
+  },
+  aiDel: b => { const id = b.dataset.id; dlg.close();
+    confirmBox('מחיקת שיחה', 'השיחה תימחק לצמיתות. שינויים ש־Claude כבר עשה במערכת יישארו.', async () => { try { await act('ai.chatDelete', { id }); if (CH.id === id) Object.assign(CH, { id:null, title:'', msgs:[] }); paintChat(); } catch { return false; } }, 'מחיקה'); },
+  aiAccess: async b => { try { await act('ai.access', { id:b.dataset.id, on:b.checked }); rerender(); } catch { b.checked = !b.checked; } },
+  aiApprove: async b => { try { await act('ai.decide', { id:b.dataset.id, approve:true }); toast('אושר ובוצע'); rerender(); renderPublic(); } catch {} },
   aiReject: async b => { try { await act('ai.decide', { id:b.dataset.id, approve:false }); rerender(); } catch {} },
+  aiAsk: () => {},
 });
 document.addEventListener('submit', async e => {
   const f = e.target.closest('[data-form="aiSet"]'); if (!f) return;
   e.preventDefault();
   try { await act('ai.settings', { budget:+$('#aiBudget').value, dailyCap:+$('#aiDaily').value, model:$('#aiDefault').value,
     rules:{ opusNeedsAdmin:$('#aiOpus').checked, autoTasks:$('#aiTasks').checked, autoInternalEvents:$('#aiEvents').checked } }); toast('נשמר'); } catch {}
+});
+// On the overview, members with Claude get a box to start a conversation right away
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form="aiQuick"]'); if (!f) return;
+  e.preventDefault(); const t = $('#aiQuickIn').value.trim(); if (!t) return;
+  Object.assign(CH, { id:null, title:'', msgs:[], draft:'' }); aiTab = 'chat'; location.hash = 'ai';
+  setTimeout(() => sendAI(t), 0);
 });
 
 /* ===================== timetable ===================== */

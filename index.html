@@ -671,7 +671,8 @@ const PERMS = [
   ['ai.use','שימוש בעוזר ה־AI (רק למי שקיבל גישה אישית)'],
   ['ai.approve','אישור שינויים גדולים שה־AI מציע'],
   ['security.view','צפייה ביומן הפעולות'],
-  ['users.manage','ניהול משתמשים, סיסמאות והרשאות'],
+  ['users.members','ניהול חברי המועצה: הוספה, סיסמאות ונעילה'],
+  ['users.manage','ניהול הרשאות, תפקידים וגישה ל־Claude'],
 ];
 const PERM_COLS = [['secretariat','מזכירות'],['leader','ראש/ת קבוצה'],['member','חבר/ה']];
 
@@ -975,7 +976,7 @@ const NAV = [
   ['עבודה שוטפת', [['dashboard','סקירה','grid'],['calendar','לוח שנה','calendar'],['votes','הצבעות','vote'],['tasks','משימות','board']]],
   ['מנהלת המועצה', [['members','חברי המועצה','users'],['groups','קבוצות','layers'],['elections','בחירות','ballot'],['attendance','נוכחות','clip']]],
   ['כלים', [['ai','Claude','spark','ai.use']]],
-  ['ניהול המערכת', [['users','משתמשים וכניסה','key','users.manage'],['perms','תפקידים והרשאות','shield','users.manage'],['content','תוכן האתר','image','content.edit'],['security','אבטחה ויומן','lock','security.view']]],
+  ['ניהול המערכת', [['users','משתמשים וכניסה','key','users.members'],['perms','תפקידים והרשאות','shield','users.manage'],['content','תוכן האתר','image','content.edit'],['security','אבטחה ויומן','lock','security.view']]],
 ];
 const PAGE = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, t, i, perm]) => [k, { t, i, perm }])));
 PAGE.me = { t:'האזור האישי', i:'user' };
@@ -987,7 +988,7 @@ let page = 'dashboard';
 
 const badge = k => {
   const n = k === 'votes' ? pendingVotes().length
-    : k === 'users' ? DB.requests.filter(r => r.status === 'open').length + DB.people.filter(p => p.locked).length
+    : k === 'users' ? DB.requests.filter(r => r.status === 'open' && !adminOnly(P(r.uid))).length + DB.people.filter(p => p.locked && !adminOnly(p)).length
     : k === 'ai' && can(user,'ai.approve') ? DB.ai.approvals.length
     : k === 'elections' ? (DB.election.phase === 'voting' && canVoteSec(user) && !DB.election.myBallot ? 1 : 0) : 0;
   return n ? `<span class="cnt">${n}</span>` : '';
@@ -1093,9 +1094,9 @@ function overview() {
   const nmt = DB.meetings.find(m => days(m.d) >= 0);
   const hasAtt = user.id in DB.att.rows, abs = absences(user.id);
   const el = DB.election;
-  const todo = user.sys === 'admin' || can(user,'ai.approve') ? [
-    [DB.requests.filter(r => r.status === 'open').length, 'בקשות להחלפת סיסמה', '#users'],
-    [DB.people.filter(p => p.locked).length, 'חשבונות נעולים', '#users'],
+  const todo = user.sys === 'admin' || can(user,'ai.approve') || can(user,'users.members') ? [
+    [can(user,'users.members') ? DB.requests.filter(r => r.status === 'open' && !adminOnly(P(r.uid))).length : 0, 'בקשות להחלפת סיסמה', '#users'],
+    [can(user,'users.members') ? DB.people.filter(p => p.locked && !adminOnly(p)).length : 0, 'חשבונות נעולים', '#users'],
     [can(user,'ai.approve') ? DB.ai.approvals.length : 0, 'שינויים שה־AI מחכה לאישור עליהם', '#ai'],
   ].filter(([n]) => n) : [];
   return `
@@ -1508,25 +1509,27 @@ function checkPerson(d, id) {
   if (DB.people.some(p => p.id !== id && p.name === d.name && p.cls === d.cls)) return 'כבר קיים/ת חבר/ה עם אותו שם באותה כיתה.';
   return '';
 }
+// Administrators' accounts, roles, admin status and Claude access are changed only by administrators (the server checks this too)
+const adminOnly = p => p?.sys === 'admin' && user.sys !== 'admin';
 function users() {
-  const waiting = DB.people.filter(p => !p.activated);
+  const waiting = DB.people.filter(p => !p.activated && !adminOnly(p));
   $('#pacts').innerHTML = `<button class="btn" data-act="editUser">${ico('plus')}הוספת חבר/ה</button><button class="btn ghost" data-act="importUsers">${ico('upload')}ייבוא רשימה</button>
     ${waiting.length ? `<button class="btn ghost" data-act="activateAll">${ico('key')}סיסמאות ראשונות ל־${waiting.length} חברים</button>` : ''}
     <input type="search" placeholder="חיפוש לפי שם או מספר" value="${esc(userQ)}" data-change="userQ" style="width:auto;flex:1;min-width:180px;max-width:280px">`;
   const reqs = DB.requests.filter(r => r.status === 'open');
   const list = DB.people.filter(p => !userQ || p.name.includes(userQ) || p.id.toLowerCase().includes(userQ.toLowerCase()));
   return `${waiting.length ? `<p class="flag info">${waiting.length} חברים עוד לא קיבלו סיסמה ראשונה ולא יכולים להיכנס. הכפתור "סיסמאות ראשונות" יוצר לכולם סיסמה זמנית ומציג אותן פעם אחת, כדי שתעביר/י לכל אחד/ת באופן אישי.</p>` : ''}
-  ${reqs.length ? `<section class="card" style="margin-bottom:16px"><h2>בקשות להחלפת סיסמה</h2>${reqs.map(r => { const p = P(r.uid); return p ? `<div class="li">${av(p)}<div class="t">${nm(p)}<span>${esc(dmt(r.at))}${r.note ? ' · ' + esc(r.note) : ''}</span></div><span class="rowacts"><button class="btn sm" data-act="resetPw" data-id="${p.id}">איפוס וסיסמה זמנית</button><button class="btn sm ghost" data-act="rejectReq" data-id="${esc(r.id)}">דחייה</button></span></div>` : ''; }).join('')}</section>` : ''}
+  ${reqs.length ? `<section class="card" style="margin-bottom:16px"><h2>בקשות להחלפת סיסמה</h2>${reqs.filter(r => !adminOnly(P(r.uid))).map(r => { const p = P(r.uid); return p ? `<div class="li">${av(p)}<div class="t">${nm(p)}<span>${esc(dmt(r.at))}${r.note ? ' · ' + esc(r.note) : ''}</span></div><span class="rowacts"><button class="btn sm" data-act="resetPw" data-id="${p.id}">איפוס וסיסמה זמנית</button><button class="btn sm ghost" data-act="rejectReq" data-id="${esc(r.id)}">דחייה</button></span></div>` : ''; }).join('')}</section>` : ''}
   <section class="card" style="padding:6px 8px"><div class="scroll"><table class="tbl stack utbl"><thead><tr><th>חבר/ה</th><th>כיתה ומעמד</th><th>הרשאה</th><th>חשבון</th><th>כניסה אחרונה</th><th></th></tr></thead><tbody>
   ${list.map(p => `<tr><td><span class="who">${av(p)}<span>${nm(p)}<span class="idt">${esc(p.id)}</span>${p.role ? `<span class="note-s" style="display:block">${esc(p.role)}</span>` : ''}</span></span></td>
     <td>${esc(p.cls || '—')}${p.status ? `<br><span class="note-s">${STATUS[p.status]}</span>` : ''}</td><td>${esc(sysLabel(p))}${p.ai ? '<br><span class="note-s">גישה ל־AI</span>' : ''}</td><td>${accState(p)}</td><td class="mute" style="white-space:nowrap">${esc(dmt(p.lastLogin))}</td>
-    <td><span class="rowacts" style="flex-wrap:nowrap">
+    <td>${adminOnly(p) ? '<span class="pill n">מנהל/ת מערכת</span>' : `<span class="rowacts" style="flex-wrap:nowrap">
       <button class="ibtn sm" data-act="editUser" data-id="${p.id}" aria-label="עריכה" title="עריכה">${ico('edit')}</button>
       <button class="ibtn sm" data-act="resetPw" data-id="${p.id}" aria-label="${p.activated ? 'איפוס סיסמה' : 'סיסמה ראשונה'}" title="${p.activated ? 'איפוס סיסמה' : 'סיסמה ראשונה'}">${ico('key')}</button>
       <button class="ibtn sm" data-act="toggleLock" data-id="${p.id}" aria-label="${p.locked ? 'שחרור נעילה' : 'נעילת החשבון'}" title="${p.locked ? 'שחרור נעילה' : 'נעילת החשבון'}">${ico(p.locked ? 'check' : 'lock')}</button>
       <button class="ibtn sm" data-act="kickUser" data-id="${p.id}" aria-label="ניתוק מכל המכשירים" title="ניתוק מכל המכשירים">${ico('logout','flip')}</button>
       ${p.id !== user.id ? `<button class="ibtn sm danger" data-act="delUser" data-id="${p.id}" aria-label="מחיקה" title="מחיקה">${ico('trash')}</button>` : ''}
-    </span></td></tr>`).join('')}
+    </span>`}</td></tr>`).join('')}
   </tbody></table></div></section>
   <p class="note-s" style="margin-top:10px">כל פעולה כאן נרשמת ב״אבטחה ויומן״. הסיסמאות נשמרות בשרת מוצפנות. סיסמאות זמניות מוצגות פעם אחת בלבד, ובכניסה הראשונה חובה להחליף אותן.</p>`;
 }
@@ -1542,15 +1545,16 @@ Object.assign(ACT, {
   userQ: b => { userQ = b.value.trim(); content.innerHTML = users(); },
   editUser: b => {
     const p = P(b.dataset.id), isNew = !p, d = p || { name:'', cls:null, status:'active', role:null, joined:CONFIG.schoolYear, sys:'member', ai:false };
-    const roles = [...DB.secRoles, ...STAFF_ROLES];
+    const roles = [...DB.secRoles, ...STAFF_ROLES], adm = user.sys === 'admin', lock = adm ? '' : 'disabled';
     openDialog(isNew ? 'הוספת חבר/ה' : 'עריכת ' + esc(d.name), `
       <label class="f">שם מלא<input id="uName" value="${esc(d.name)}" required maxlength="40"></label>
       <div class="frow"><label class="f">כיתה<select id="uCls"><option value="">ללא</option>${SAMPLE_CLASSES.map(c => `<option ${c.name === d.cls ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label class="f">מעמד במועצה<select id="uStatus"><option value="">לא הוגדר</option>${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${d.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-      <div class="frow"><label class="f">תפקיד<select id="uRole"><option value="">ללא תפקיד</option>${roles.map(r => `<option ${r === d.role ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+      <div class="frow"><label class="f">תפקיד<select id="uRole" ${lock}><option value="">ללא תפקיד</option>${roles.map(r => `<option ${r === d.role ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
       <label class="f">שנה ראשונה במועצה<select id="uJoined"><option value="">לא ידוע</option>${YEARS.map(y => `<option value="${y}" ${y === d.joined ? 'selected' : ''}>${yearName(y)}</option>`).join('')}</select></label></div>
-      <div class="frow"><label class="f">הרשאת מערכת<select id="uSys"><option value="member">חבר/ה (לפי תפקיד וקבוצה)</option><option value="admin" ${d.sys === 'admin' ? 'selected' : ''}>מנהל/ת מערכת</option></select></label>
-      <label class="check" style="align-self:end;min-height:44px"><input type="checkbox" id="uAi" ${d.ai ? 'checked' : ''}> גישה לעוזר ה־AI</label></div>
+      <div class="frow"><label class="f">הרשאת מערכת<select id="uSys" ${lock}><option value="member">חבר/ה (לפי תפקיד וקבוצה)</option><option value="admin" ${d.sys === 'admin' ? 'selected' : ''}>מנהל/ת מערכת</option></select></label>
+      <label class="check" style="align-self:end;min-height:44px"><input type="checkbox" id="uAi" ${d.ai ? 'checked' : ''} ${lock}> גישה לעוזר ה־AI</label></div>
+      ${adm ? '' : '<p class="note-s">תפקיד, הרשאת מערכת וגישה ל־Claude משתנים רק על ידי מנהל/ת המערכת. תפקידים נקבעים גם בבחירות.</p>'}
       ${isNew ? '<p class="note-s">סיסמה זמנית תיווצר בשמירה ותוצג פעם אחת.</p>' : ''}
       <p class="err" id="uErr" hidden></p>`,
     async () => {

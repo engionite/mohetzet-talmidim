@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מועצת התלמידים</title>
+<meta name="claude:search" content="A Hebrew, right-to-left skeleton website for a school student council, with a public site, a class timetable page and a members dashboard. The dashboard has votes, tasks, groups, council elections with eligibility rules, attendance, user and password management, permissions, site content editing, a security log and an AI assistant page; on phones it uses a bottom tab bar. Clean card layout with a violet accent, light and dark themes. Member names, events and AI replies are sample content.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens. --acc is the one place to put the school colour. ===== */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121215);--bg2:light-dark(#f5f4f1,#18181c);--card:light-dark(#ffffff,#1e1e23);
+--line:light-dark(#e5e3de,#2c2c33);--ink:light-dark(#18181b,#ececef);--mute:light-dark(#66656b,#9d9ca6);
+--acc:light-dark(#5a49d6,#9186ff);--on-acc:light-dark(#fff,#16122e);--acc-soft:light-dark(#efedfc,#28244a);--deep:#1e1945;
+--ok:light-dark(#1d7f47,#53c48a);--warn:light-dark(#a8540a,#f0a54a);--bad:light-dark(#c03530,#f2736a);--r:10px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700}p{margin:0}a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:20px}.mute{color:var(--mute)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid transparent;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn:hover{filter:brightness(1.07)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:500}textarea{resize:vertical;min-height:110px}
+.tag{display:inline-block;font-size:13px;line-height:1.5;padding:1px 9px;border-radius:99px;background:var(--acc-soft);color:var(--acc);font-weight:500}
+.av{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff!important;font-size:13px;font-weight:700;flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= PUBLIC SITE ================= -->
+<div id="site">
+<style>
+.note{background:var(--acc-soft);color:var(--acc);font-size:13px;text-align:center;padding:6px 12px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.mark{width:38px;height:38px;border-radius:9px;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.brand b{display:block;font-size:16px;line-height:1.25}.brand small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+nav.pub{display:flex;gap:2px;margin-inline-start:auto}
+nav.pub a{padding:8px 12px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:500}nav.pub a:hover{color:var(--ink);background:var(--bg2)}
+.menu{display:none;background:none;border:0;color:var(--ink);width:44px;height:44px;border-radius:8px;cursor:pointer}
+@media(max-width:860px){.menu{display:grid;place-items:center;margin-inline-start:auto}.top .login{display:none}
+ nav.pub{display:none;position:absolute;top:64px;inset-inline:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px 14px}
+ nav.pub.open{display:flex}nav.pub a{padding:12px}nav.pub .mlogin{display:block!important;color:var(--acc)}}
+</style>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#home"><span class="mark">מ״ת</span><span><b>מועצת התלמידים</b><small data-school></small></span></a>
+ <nav class="pub" id="pubnav">
+  <a href="#schedule">מערכת שעות</a><a href="#events">אירועים</a><a href="#news">הודעות</a><a href="#about">מי אנחנו</a><a href="#ideas">תיבת הצעות</a>
+  <a href="#login" class="mlogin" hidden>כניסת חברי מועצה</a>
+ </nav>
+ <a class="btn sm login" href="#login" data-ico="lock">כניסת חברי מועצה</a>
+ <button class="menu" id="menuBtn" aria-label="תפריט" aria-expanded="false" data-ico="menu"></button>
+</div></header>
+
+<div id="homeMain">
+<style>
+.hero{background:var(--deep);color:#f2f0fb}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;align-items:center;padding-block:64px 80px}
+.hero h1{font-size:clamp(34px,5vw,50px);line-height:1.08}
+.hero p{color:#c8c4e8;font-size:17px;max-width:46ch;margin-top:16px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero .btn{background:#fff;color:var(--deep)}.hero .btn.ghost{background:transparent;color:#fff;border-color:#4b4588}
+.pic{position:relative}
+.photo{aspect-ratio:16/10;border-radius:12px;border:1px dashed #4d4690;background:repeating-linear-gradient(135deg,#262058 0 14px,#221c51 14px 28px);display:grid;place-items:center;text-align:center;color:#9a94d2;font-size:14px;padding:16px}
+.photo.has{background-size:cover;background-position:center;border:0}
+.next{position:absolute;inset-inline-end:20px;bottom:-32px;width:min(300px,80%);background:var(--card);color:var(--ink);border-radius:var(--r);padding:16px 18px;box-shadow:0 12px 32px rgb(0 0 0/.25)}
+.next small{color:var(--mute);font-size:13px}.next h3{font-size:18px;margin:4px 0 8px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:36px;padding-block:44px 56px}.next{position:static;width:auto;margin:-36px 14px 0}}
+</style>
+<section class="hero"><div class="wrap">
+ <div>
+  <h1>מועצת התלמידים</h1>
+  <p>מועצת התלמידים של <span data-school-full></span>. כאן מתפרסמים האירועים, ההחלטות וההודעות של המועצה. יש לכם רעיון או משהו שמפריע לכם בבית הספר? כתבו לנו, וההצעה תעלה באסיפה הקרובה.</p>
+  <div class="cta"><a class="btn" href="#schedule">למערכת השעות</a><a class="btn ghost" href="#events">אירועים קרובים</a><a class="btn ghost" href="#ideas">שליחת הצעה</a></div>
+ </div>
+ <div class="pic">
+  <div class="photo" id="heroPhoto"></div>
+  <div class="next" id="nextEvent"></div>
+ </div>
+</div></section>
+
+<style>
+.sec{padding-block:72px}.sec.alt{background:var(--bg2)}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.shead h2{font-size:clamp(26px,3.4vw,34px)}.shead p{color:var(--mute);margin-top:6px}
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px}
+.dt{display:flex;align-items:baseline;gap:8px}.dt b{font-size:34px;line-height:1;font-weight:700}.dt span{color:var(--mute);font-size:14px}
+.ev h3{font-size:18px}.ev p{color:var(--mute);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);font-size:14px;margin-top:auto}.meta span{display:inline-flex;align-items:center;gap:5px}.meta svg.i{width:15px;height:15px}
+</style>
+<section class="sec" id="events"><div class="wrap">
+ <div class="shead"><div><h2>אירועים קרובים</h2><p>מה מתוכנן בבית הספר בשבועות הקרובים</p></div></div>
+ <div class="evs" id="pubEvents"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px}
+.news{display:grid}.news article{padding:18px 0;border-top:1px solid var(--line)}.news article:first-child{border-top:0;padding-top:0}
+.news time{font-size:13px;color:var(--mute)}.news h3{font-size:18px;margin:2px 0 6px}.news p{color:var(--mute)}
+.about p{margin-bottom:14px}.facts{display:grid;gap:10px;margin-top:20px}
+.facts div{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}.facts svg{color:var(--acc)}
+@media(max-width:860px){.two{grid-template-columns:1fr;gap:48px}}
+</style>
+<section class="sec alt"><div class="wrap two">
+ <div id="news"><div class="shead"><div><h2>הודעות</h2></div></div><div class="news" id="pubNews"></div></div>
+ <div class="about" id="about">
+  <div class="shead"><div><h2>מי אנחנו</h2></div></div>
+  <p>המועצה מורכבת מבעלי תפקידים ומנציגים שנבחרו בכל שכבה. אנחנו מעבירים להנהלה את מה שחשוב לתלמידים, מארגנים אירועים ומפרסמים כאן את ההחלטות שמתקבלות.</p>
+  <p class="mute">רוצים להצטרף? הבחירות לנציגי השכבות נערכות בתחילת כל שנת לימודים.</p>
+  <div class="facts" id="pubFacts"></div>
+ </div>
+</div></section>
+
+<style>
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.person{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.person .av{width:46px;height:46px;font-size:15px}.person b{display:block;line-height:1.3}.person span{color:var(--mute);font-size:14px}
+</style>
+<section class="sec"><div class="wrap">
+ <div class="shead"><div><h2>חברי המועצה</h2><p>אפשר לפנות לכל אחד מאיתנו בהפסקות או דרך תיבת ההצעות</p></div></div>
+ <div class="people" id="pubPeople"></div>
+</div></section>
+
+<style>
+.ideas{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:start}
+.ideas h2{font-size:clamp(26px,3.4vw,34px)}.ideas .lead{color:var(--mute);margin-top:10px;max-width:40ch}
+.steps{display:grid;gap:14px;margin-top:28px;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:baseline;counter-increment:s}.steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-size:14px;font-weight:700;flex:none}
+.form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:16px}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.check{display:flex;align-items:center;gap:8px;font-size:15px}.check input{width:20px;height:20px;accent-color:var(--acc)}
+.okmsg.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}.okmsg{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok);border-radius:8px;padding:12px 14px;font-size:15px}
+@media(max-width:860px){.ideas{grid-template-columns:1fr;gap:28px}.frow{grid-template-columns:1fr}}
+</style>
+
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gal figure{margin:0}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);display:block}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+</style>
+<section class="sec alt" id="pubGallery" hidden><div class="wrap">
+ <div class="shead"><div><h2>מהשטח</h2><p>תמונות מאירועים ופעילויות של המועצה</p></div></div>
+ <div class="gal" id="pubGalleryGrid"></div>
+</div></section>
+<section class="sec alt" id="ideas"><div class="wrap ideas">
+ <div>
+  <h2>תיבת הצעות</h2>
+  <p class="lead">רעיון לאירוע, בקשה לשינוי או משהו שלא עובד בבית הספר. כל הצעה נקראת על ידי המועצה.</p>
+  <ol class="steps"><li>שולחים את ההצעה בטופס</li><li>המזכיר מעלה אותה לסדר היום של האסיפה</li><li>התשובה מתפרסמת בעמוד ההודעות</li></ol>
+ </div>
+ <form class="form" id="ideaForm">
+  <div class="frow">
+   <label class="f">שם <span class="mute" style="font-weight:400">(לא חובה)</span><input id="ideaName" autocomplete="name"></label>
+   <label class="f">שכבה<select id="ideaGrade"><option value="">בחירה</option><option>ט׳</option><option>י׳</option><option>י״א</option><option>י״ב</option></select></label>
+  </div>
+  <label class="f">נושא<select id="ideaTopic"><option>אירועים ופעילויות</option><option>מתקנים ותחזוקה</option><option>לימודים ומבחנים</option><option>אחר</option></select></label>
+  <label class="f">ההצעה שלך<textarea id="ideaText" required placeholder="מה הייתם רוצים לשנות או להוסיף?"></textarea></label>
+  <label class="check"><input type="checkbox" id="ideaAnon"> לשלוח בלי שם</label>
+  <div><button class="btn" type="submit">שליחת ההצעה</button></div>
+  <p class="okmsg" id="ideaOk" role="status" hidden></p>
+ </form>
+</div></section>
+</div>
+<!-- ================= TIMETABLE (from Shahaf, through the Worker) ================= -->
+<style>
+:root{--t-exam:var(--warn);--t-event:var(--acc);--t-cancel:var(--bad);--t-sub:light-dark(#0f7480,#4fbcc8);--t-change:var(--mute)}
+.thead{background:var(--bg2);border-bottom:1px solid var(--line)}
+.thead .wrap{display:flex;flex-wrap:wrap;align-items:end;gap:16px 28px;padding-block:36px 24px}
+.thead h1{font-size:clamp(28px,4vw,40px)}.thead p{color:var(--mute);margin-top:6px;font-size:15px}
+.pick{margin-inline-start:auto;display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.pick label{font-size:14px;font-weight:500;display:grid;gap:4px}.pick select{width:auto;min-width:130px;min-height:44px;font-weight:700}
+.upd{font-size:13px;color:var(--mute)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:20px 16px}
+.tbar .seg{margin:0;overflow-x:auto;max-width:100%}.tbar .seg button{white-space:nowrap}
+.wnav{display:flex;align-items:center;gap:6px;margin-inline-start:auto}.wnav b{min-width:128px;text-align:center;font-size:15px}
+.demo-note{font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-bottom:16px}
+.ttbox{padding-bottom:56px}
+.soon{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:16px}
+.soon>b{font-size:16px}.soon ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.ch{display:block;font-size:13px;line-height:1.45;padding:5px 8px;border-radius:6px;border-inline-start:3px solid var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
+.ch i{font-style:normal;font-weight:700;color:var(--c)}.ch small{display:block;color:var(--mute);font-size:12px}
+.ch.exam{--c:var(--t-exam)}.ch.event{--c:var(--t-event)}.ch.cancel{--c:var(--t-cancel)}.ch.sub{--c:var(--t-sub)}.ch.change{--c:var(--t-change)}
+.soon .ch{display:inline-block}
+/* week grid */
+.ttg{display:grid;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.ttg>div{border-top:1px solid var(--line);border-inline-start:1px solid var(--line);padding:8px;min-height:58px;display:flex;flex-direction:column;gap:5px}
+.ttg>.h{border-top:0;min-height:0;padding:10px 8px;background:var(--bg2)}.ttg>.h b{font-size:15px}.ttg>.h span{font-size:13px;color:var(--mute)}
+.ttg>.h em{font-style:normal;font-size:12px;color:var(--acc);line-height:1.3}
+.ttg>.p{border-inline-start:0;align-items:center;justify-content:center;gap:0;background:var(--bg2);text-align:center}
+.ttg>.p b{font-size:17px;line-height:1.2}.ttg>.p span{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.35}
+.ttg>.brk{grid-column:1/-1;min-height:0;padding:3px 10px;font-size:12px;color:var(--mute);background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 55%,transparent) 6px 7px);border-inline-start:0;text-align:center;display:block}
+.ttg>.today{background:color-mix(in srgb,var(--acc) 5%,var(--card))}.ttg>.h.today{background:var(--acc-soft)}.ttg>.h.today b{color:var(--acc)}
+.ttg>.now{box-shadow:inset 0 0 0 2px var(--acc)}
+.ttg>.off{background:var(--bg2)}
+.les{font-size:14px;line-height:1.35}.les b{display:block;font-weight:500}.les span{font-size:12px;color:var(--mute)}
+.les.x b{text-decoration:line-through;color:var(--mute)}.les .subn{display:block;color:var(--t-sub);font-weight:500}
+.tday{display:none}
+@media(max-width:900px){.ttg{display:none}.tday{display:block}}
+.dchips{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scroll-snap-type:x mandatory}
+.dchips button{flex:1 0 50px;scroll-snap-align:start;display:grid;justify-items:center;gap:0;min-width:50px;min-height:52px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer;padding:4px 8px}
+.dchips button b{font-size:16px;line-height:1.3}.dchips button span{font-size:12px;color:var(--mute)}
+.dchips button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}.dchips button.on span{color:inherit;opacity:.85}
+.dchips button.today:not(.on){border-color:var(--acc)}
+.prow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.prow.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.prow .pn{text-align:center}.prow .pn b{display:block;font-size:18px;line-height:1.2}.prow .pn span{display:block;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.prow .pc{display:grid;gap:6px}
+.mbrk{font-size:12px;color:var(--mute);text-align:center;margin:-2px 0 6px}
+.hol{font-size:14px;color:var(--acc);margin-bottom:10px}
+/* lists */
+.lday{margin-bottom:22px}.lday h3{font-size:16px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.litem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--c,var(--line));border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.litem .per{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.litem b{font-weight:500}.litem .mt{grid-column:2;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 14px}
+.litem.exam{--c:var(--t-exam)}.litem.event{--c:var(--t-event)}.litem.cancel{--c:var(--t-cancel)}.litem.sub{--c:var(--t-sub)}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:8px;white-space:pre-line}
+.tsrc{font-size:13px;color:var(--mute);margin-top:18px}.tsrc a{color:var(--acc)}
+@media(max-width:600px){.tbar .seg{width:100%}.tbar .seg button{flex:1;padding:0 7px;font-size:14px}.wnav{margin-inline-start:0;width:100%;justify-content:space-between}}
+.tload{display:grid;gap:8px}.tload div{height:58px;border-radius:8px;background:var(--bg2)}
+</style>
+<div id="schedPage" hidden>
+ <div class="thead"><div class="wrap">
+  <div><h1>מערכת שעות</h1><p>שינויים, מבחנים ואירועים לכל כיתה, מתעדכן אוטומטית ממערכת שחף של בית הספר</p></div>
+  <div class="pick"><label>כיתה<select id="ttClass"></select></label><span class="upd" id="ttUpd"></span></div>
+ </div></div>
+ <div class="wrap ttbox">
+  <div class="tbar">
+   <div class="seg" id="ttTabs" role="tablist"></div>
+   <div class="wnav" id="ttWeek"><button class="ibtn" data-week="-1" aria-label="השבוע הקודם" data-ico="chevR"></button><b id="ttRange"></b><button class="ibtn" data-week="1" aria-label="השבוע הבא" data-ico="chevL"></button><button class="btn sm ghost" data-week="0" id="ttNow">השבוע</button></div>
+  </div>
+  <p class="demo-note" id="ttDemo" hidden>אין חיבור לשרת המערכת כרגע.</p>
+  <div id="ttBody"></div>
+  <p class="tsrc" id="ttSrc"></p>
+ </div>
+</div>
+
+
+<style>
+footer{background:var(--deep);color:#c8c4e8;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;padding-block:40px}
+footer b{color:#fff}footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
+footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
+</style>
+<footer><div class="wrap">
+ <div><b>מועצת התלמידים</b> · <span data-school-full></span><br><span data-email></span></div>
+ <div class="links"><a href="#schedule">מערכת שעות</a><a href="#events">אירועים</a><a href="#news">הודעות</a><a href="#ideas">תיבת הצעות</a><a href="#login">כניסת חברי מועצה</a></div>
+ <div style="width:100%;font-size:13px;color:#8e88c4">© <span id="year"></span> מועצת התלמידים</div>
+</div></footer>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<style>
+.gate{min-height:100vh;background:var(--bg2);display:grid;place-items:center;padding:24px 16px}
+.lbox{width:min(420px,100%)}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;display:grid;gap:16px;margin-top:14px}
+.lcard .brand{margin-bottom:4px}.lcard h1{font-size:22px}
+.pw{position:relative}.pw input{padding-inline-end:46px}
+.pw button{position:absolute;inset-inline-end:4px;top:50%;translate:0 -50%;width:40px;height:40px;border:0;background:none;color:var(--mute);border-radius:6px;cursor:pointer;display:grid;place-items:center}
+.err{color:var(--bad);font-size:14px}
+.demo{font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;line-height:1.75}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none;font-size:14px}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.rules li{display:flex;gap:8px;align-items:center}.rules li::before{content:'';width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.rules li.ok{color:var(--ok)}.rules li.ok::before{background:currentColor}
+.meter{height:6px;border-radius:3px;background:var(--bg2);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+</style>
+<div id="loginView" class="gate" hidden>
+ <div class="lbox">
+  <a class="back" href="#home" data-ico="arrowR">חזרה לאתר</a>
+  <form class="lcard" id="loginForm" novalidate>
+   <a class="brand" href="#home"><span class="mark">מ״ת</span><span><b>מועצת התלמידים</b><small data-school></small></span></a>
+   <div><h1>כניסה למערכת המועצה</h1><p class="mute" style="font-size:15px;margin-top:4px">לחברי המועצה בלבד</p></div>
+   <label class="f">שם מלא או מספר פרופיל<input id="loginName" autocomplete="username" required placeholder="לדוגמה: MT-1001"></label>
+   <label class="f">סיסמה<span class="pw"><input id="loginPass" type="password" autocomplete="current-password" required><button type="button" class="pwt" data-for="loginPass" aria-label="הצגת הסיסמה" data-ico="eye"></button></span></label>
+   <label class="check"><input type="checkbox" id="remember"> להישאר מחובר/ת במכשיר הזה</label>
+   <p class="err" id="loginErr" role="alert" hidden></p>
+   <button class="btn" type="submit">כניסה</button>
+   <p class="mute" style="font-size:14px">שכחת את הסיסמה? מנהלי המערכת יכולים לאפס אותה.</p>
+  </form>
+ </div>
+</div>
+
+<!-- first login: a new password is required before the dashboard opens -->
+<div id="firstView" class="gate" hidden>
+ <div class="lbox">
+  <form class="lcard" id="firstForm" novalidate>
+   <a class="brand" href="#home"><span class="mark">מ״ת</span><span><b>מועצת התלמידים</b><small data-school></small></span></a>
+   <div><h1 id="firstTitle">כניסה ראשונה</h1><p class="mute" style="font-size:15px;margin-top:4px">הסיסמה שקיבלת היא זמנית. לפני הכניסה למערכת צריך לבחור סיסמה אישית שרק את/ה יודע/ת.</p></div>
+   <label class="f">סיסמה חדשה<span class="pw"><input id="newPass" type="password" autocomplete="new-password" required><button type="button" class="pwt" data-for="newPass" aria-label="הצגת הסיסמה" data-ico="eye"></button></span></label>
+   <div class="meter" aria-hidden="true"><i id="pwMeter"></i></div>
+   <ul class="rules" id="pwRules"></ul>
+   <label class="f">אימות הסיסמה<input id="newPass2" type="password" autocomplete="new-password" required></label>
+   <p class="err" id="firstErr" role="alert" hidden></p>
+   <button class="btn" type="submit">שמירה וכניסה</button>
+   <button class="btn ghost" type="button" data-act="logout">יציאה</button>
+  </form>
+ </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<style>
+#app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh;background:var(--bg2)}
+.side{background:var(--card);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:14px;padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .brand{padding:4px 8px 6px}
+.nsec{display:grid;gap:2px}.nsec h3{font-size:12px;font-weight:500;color:var(--mute);padding:8px 12px 4px}
+.nsec a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}
+.nsec a:hover{background:var(--bg2);color:var(--ink)}.nsec a.on{background:var(--acc-soft);color:var(--acc)}
+.cnt{margin-inline-start:auto;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px}
+.side .foot{margin-top:auto}
+.flip{transform:scaleX(-1)}
+.dwrap{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 32px;background:color-mix(in srgb,var(--bg2) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.topbar h1{font-size:22px}.topbar .sub{color:var(--mute);font-size:13px}
+.tsearch{margin-inline-start:auto;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
+.tsearch kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.uchip{position:relative;display:flex;align-items:center;gap:6px}
+.ulink{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;padding:4px 8px 4px 4px;border-radius:10px}
+.ulink:hover{background:var(--card)}
+.ulink b{display:block;font-size:15px;line-height:1.25}.ulink small{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;direction:ltr;text-align:end}
+.ulog{width:38px;height:38px;border:1px solid var(--line);background:var(--card);color:var(--bad);border-radius:8px;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}
+.uchip:hover .ulog,.uchip:focus-within .ulog{opacity:1;pointer-events:auto}
+.dmain{padding:24px 32px 56px;max-width:1240px;width:100%}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.acts:empty{display:none}
+.tabbar,.sheet,.sheetbg{display:none}
+@media(max-width:900px){
+ #app{grid-template-columns:1fr}.side{display:none}
+ .topbar{padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}.topbar h1{font-size:19px}.topbar .sub,.tsearch span,.tsearch kbd,.ulink>span:last-child{display:none}
+ .tsearch{margin-inline-start:auto;width:40px;padding:0;justify-content:center}.ulog{display:none}.ulink{padding:0}
+ .dmain{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+ .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar a,.tabbar button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;color:var(--mute);text-decoration:none;font:inherit;font-size:12px;font-weight:500;background:none;border:0;cursor:pointer;position:relative}
+ .tabbar .on{color:var(--acc)}.tabbar svg.i{width:22px;height:22px}
+ .tabbar .cnt{position:absolute;top:6px;inset-inline-start:calc(50% + 4px);min-width:18px;height:18px;font-size:11px;margin:0}
+ .sheetbg:not([hidden]){display:block;position:fixed;inset:0;background:rgb(0 0 0/.4);z-index:40}
+ .sheet:not([hidden]){display:block;position:fixed;inset-inline:0;bottom:0;z-index:41;background:var(--card);border-radius:16px 16px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow-y:auto}
+ .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 10px}
+ .sheet .nsec a{min-height:48px}
+}
+</style>
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card>h2{font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card>h2 a{font-size:14px;font-weight:500;color:var(--acc);text-decoration:none}
+.card+.card,.grid2+.card,.card+.grid2{margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.stat small{color:var(--mute);font-size:14px}.stat b{display:block;font-size:clamp(20px,2.4vw,26px);line-height:1.25;margin-top:4px}.stat span{font-size:13px;color:var(--mute)}
+.stat.hi b{color:var(--acc)}.stat.bad b{color:var(--bad)}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.stack-y{display:grid;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.li:first-of-type{border-top:0;padding-top:4px}
+.li .t{flex:1}.li .t b{display:block;font-weight:500;line-height:1.4}.li .t span{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:13px;padding:1px 9px;border-radius:99px;font-weight:500;white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pill.acc{background:var(--acc-soft);color:var(--acc)}
+.pill.n{background:var(--bg2);color:var(--mute)}
+.agenda{margin:10px 0 0;padding-inline-start:20px;display:grid;gap:6px}
+.mhead{display:flex;gap:16px;align-items:center}
+.dbox{width:60px;flex:none;text-align:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.dbox small{display:block;background:var(--acc);color:var(--on-acc);font-size:12px;padding:2px 0}.dbox b{display:block;font-size:24px;line-height:1.5}
+.empty{color:var(--mute);font-size:15px;padding:8px 0}
+.note-s{font-size:13px;color:var(--mute)}
+.av{object-fit:cover}
+.av.lg{width:88px;height:88px;font-size:28px}
+.idt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.btn.danger{background:var(--bad);color:#fff}.btn.ghost.danger{background:transparent;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}
+.ibtn{width:40px;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.ibtn.sm{width:34px;height:34px}
+.sw{background:var(--card);font:inherit;min-height:44px}.ibtn.danger{color:var(--bad)}
+.rowacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tabs2{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs2 button{border:0;background:none;font:inherit;font-size:15px;color:var(--mute);padding:10px 12px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs2 button.on{color:var(--acc);border-color:var(--acc);font-weight:500}
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--acc-soft);border-radius:var(--r);padding:14px 18px;margin-bottom:16px}
+.mobile-only{display:none}@media(max-width:900px){.mobile-only{display:inline-flex}}
+.banner b{color:var(--acc)}.banner .btn{margin-inline-start:auto}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+<div id="app" hidden>
+ <aside class="side" id="side">
+  <a class="brand" href="#home"><span class="mark">מ״ת</span><span><b>מועצת התלמידים</b><small>מערכת לחברי המועצה</small></span></a>
+  <div id="dnav"></div>
+  <div class="foot nsec"><a href="#schedule" data-ico="clock">מערכת שעות</a><a href="#home" data-ico="globe">לאתר הציבורי</a></div>
+ </aside>
+ <div class="dwrap">
+  <header class="topbar">
+   <div><h1 id="ptitle"></h1><p class="sub" id="psub"></p></div>
+   <button class="tsearch" data-act="search" aria-label="חיפוש" data-ico="search"><span>חיפוש</span><kbd>Ctrl K</kbd></button>
+   <div class="uchip" id="uchip"></div>
+  </header>
+  <main class="dmain"><div class="acts" id="pacts"></div><div id="content"></div></main>
+ </div>
+ <nav class="tabbar" id="tabbar" aria-label="ניווט"></nav>
+ <div class="sheetbg" id="sheetbg" data-act="closeSheet" hidden></div>
+ <div class="sheet" id="sheet" role="dialog" aria-label="כל העמודים" hidden><div class="grab"></div><div id="sheetNav"></div></div>
+</div>
+
+<style>
+/* calendar */
+.cal{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.chead{display:flex;align-items:center;gap:8px;margin-bottom:14px}.chead h2{font-size:18px;flex:1;text-align:center}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
+.month>div,.month>button{border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
+.wd{font-size:13px;color:var(--mute);text-align:center;padding:6px 0}
+.day{min-height:96px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:none;font:inherit;color:inherit;text-align:start;border:0}
+.day:hover{background:var(--bg2)}.day.out{cursor:default;background:var(--bg2);opacity:.5}.day.sat{background:var(--bg2)}
+.day .n{font-size:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.day.today .n{background:var(--acc);color:var(--on-acc);font-weight:700}.day.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.chip{font-size:12px;line-height:1.5;padding:0 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-m{background:var(--acc-soft);color:var(--acc)}.k-e{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.k-d{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.ilist .li{align-items:flex-start}.ilist .chip{flex:none;margin-top:3px}
+@media(max-width:900px){.cal{grid-template-columns:1fr}.day{min-height:52px;align-items:center}.day .chip{font-size:0;width:6px;height:6px;padding:0;border-radius:50%}.day .chip.k-m{background:var(--acc)}.day .chip.k-e{background:var(--ok)}.day .chip.k-d{background:var(--warn)}}
+/* votes */
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px;margin-bottom:16px}
+.seg button{border:0;background:none;font:inherit;font-size:15px;color:var(--mute);padding:0 14px;min-height:36px;border-radius:6px;cursor:pointer}.seg button.on{background:var(--acc-soft);color:var(--acc);font-weight:500}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
+.vote{display:grid;gap:12px}.vote h2{font-size:18px}.vh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.vmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}.vmeta span{display:inline-flex;align-items:center;gap:5px}.vmeta svg.i{width:15px;height:15px}
+.prog{height:6px;border-radius:3px;background:var(--bg2);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.opts{display:grid;gap:8px}.opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;font-size:15px}
+.opt:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}.opt input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.res{display:grid;gap:10px}.res div{display:grid;gap:4px;font-size:15px}.res p{display:flex;justify-content:space-between;gap:8px}.res .win{font-weight:700}
+.bar{height:8px;border-radius:4px;background:var(--bg2);overflow:hidden}.bar i{display:block;height:100%;background:color-mix(in srgb,var(--acc) 45%,var(--line))}.win .bar i{background:var(--acc)}
+.voted{font-size:14px;color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,transparent);border-radius:8px;padding:10px 12px}
+.locked{font-size:14px;color:var(--mute);background:var(--bg2);border-radius:8px;padding:10px 12px}
+/* tasks */
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.colh{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;padding-inline:2px}.colh span{font-size:13px;color:var(--mute);font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 8px}
+.tcol{display:grid;gap:10px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px}
+.task b{font-weight:500;line-height:1.45}.task.done b{color:var(--mute);text-decoration:line-through}
+.tfoot{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.tfoot .av{width:26px;height:26px;font-size:11px}
+.tfoot .due{margin-inline-start:auto}.late{color:var(--bad);font-weight:500}
+.tacts{display:flex;gap:6px;flex-wrap:wrap}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:44px}.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+@media(max-width:900px){.board{grid-template-columns:1fr}}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th{text-align:start;font-weight:500;color:var(--mute);font-size:14px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}.tbl tr:last-child td{border-bottom:0}
+.who{display:flex;align-items:center;gap:10px}.who b{font-weight:500;display:block;line-height:1.3}
+.scroll{overflow-x:auto}
+.att td.m{text-align:center;font-weight:700}.att th.m{text-align:center}.m.p{color:var(--ok)}.m.a{color:var(--bad)}.m.e{color:var(--warn)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.flag{border-inline-start:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent);border-radius:6px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.flag.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.flag.info{border-color:var(--acc);background:var(--acc-soft)}
+.utbl .who b{white-space:nowrap}
+@media(max-width:600px){.li:has(.rowacts){flex-wrap:wrap}.li .rowacts{width:100%;justify-content:flex-start}}.utbl .ibtn.sm{width:32px;height:32px}
+.perm td,.perm th{text-align:center}.perm td:first-child,.perm th:first-child{text-align:start}
+.perm input{width:20px;height:20px;accent-color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack .rowacts{justify-content:flex-start}}
+/* dialog + toast */
+dialog{border:0;border-radius:12px;padding:0;width:min(520px,calc(100% - 32px));max-height:calc(100vh - 40px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dlg{display:grid;gap:14px;padding:22px}.dlg h2{font-size:19px}.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;z-index:60}
+@media(max-width:900px){#toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
+.gen{display:flex;gap:8px;align-items:center}.gen code{flex:1;font-size:17px;letter-spacing:.02em;background:var(--bg2);border-radius:8px;padding:10px 12px;direction:ltr;text-align:center;font-family:ui-monospace,Consolas,monospace}
+.creds{display:grid;gap:8px;background:var(--bg2);border-radius:8px;padding:12px;font-size:14px}
+.creds div{display:flex;justify-content:space-between;gap:10px}.creds code{direction:ltr;font-family:ui-monospace,Consolas,monospace}
+/* search palette */
+#palette{width:min(560px,calc(100% - 24px));margin-top:10vh}
+#palette .dlg{gap:8px;padding:12px}
+#palette input{font-size:17px}
+.pres{display:grid;max-height:50vh;overflow-y:auto}
+.pres a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;text-decoration:none;color:inherit}
+.pres a.on,.pres a:hover{background:var(--acc-soft)}.pres small{color:var(--mute);margin-inline-start:auto;font-size:12px}
+</style>
+<dialog id="dlg"><form class="dlg" id="dlgForm" method="dialog"></form></dialog>
+<dialog id="palette"><div class="dlg"><input id="palQ" placeholder="חיפוש עמוד, חבר/ת מועצה, משימה, אירוע או הצבעה" autocomplete="off"><div class="pres" id="palRes"></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+/* =====================================================================
+   CONFIG + CONNECTION TO THE SERVER
+   All council data lives on the server (Cloudflare Worker + Durable Object).
+   The page holds no member data until someone logs in, and then only what
+   the server allows that person to see.
+   ===================================================================== */
+const CONFIG = {
+  school: 'תכני חיפה',
+  schoolFull: 'תכני חיפה · המכללה הטכנולוגית לחיל האוויר',
+  maxAbsences: 3,
+  api: 'https://council-timetable.milestonesmp.workers.dev',             // login, members, votes, ...
+  timetableApi: 'https://council-timetable.milestonesmp.workers.dev',    // Shahaf timetable
+  defaultClass: '1',
+  shahafUrl: 'https://techni.shahaf.site',
+  schoolYear: 2026,            // the year the current school year started (תשפ״ז = Sept 2026)
+  schoolYearName: 'תשפ״ז',
+};
+
+const STAFF_ROLES = ['מנחה המועצה','רכז/ת חברתי/ת'];
+const STATUS = { rep:'נציג/ת כיתה', active:'פעיל/ה', staff:'צוות מלווה' };
+
+// Permission keys. Columns: admin (everything), secretariat, group leader, member.
+const PERMS = [
+  ['votes.create','פתיחת הצבעות למועצה'],
+  ['tasks.manage','ניהול כל המשימות'],
+  ['tasks.group','ניהול משימות של הקבוצה שלי'],
+  ['attendance.mark','רישום נוכחות וצפייה בנוכחות של כולם'],
+  ['content.edit','עריכת תוכן האתר: אירועים, הודעות, תמונות'],
+  ['groups.manage','יצירת קבוצות, שיבוץ ומינוי ראשי קבוצות'],
+  ['elections.run','ניהול בחירות'],
+  ['ai.use','שימוש בעוזר ה־AI (רק למי שקיבל גישה אישית)'],
+  ['ai.approve','אישור שינויים גדולים שה־AI מציע'],
+  ['security.view','צפייה ביומן הפעולות'],
+  ['users.manage','ניהול משתמשים, סיסמאות והרשאות'],
+];
+const PERM_COLS = [['secretariat','מזכירות'],['leader','ראש/ת קבוצה'],['member','חבר/ה']];
+
+const EMPTY = () => ({ people:[], att:{ dates:[], rows:{} }, security:{ minLen:10, lockAfter:5, sessionHours:8 }, perms:{ secretariat:[], leader:[], member:[] }, secRoles:[],
+  votes:[], tasks:[], groups:[], events:[], news:[], internal:[], meetings:[], deadlines:[], proposals:[], site:{ hero:null, photos:[] },
+  election:{ title:'', phase:'nominations', closes:'', roles:{}, voted:0, myBallot:null, tally:{} },
+  ai:{ budget:101, spent:0, model:'sonnet', dailyCap:1.5, rules:{}, approvals:[], files:[], chat:[] }, requests:[], log:[] });
+let DB = EMPTY();
+let PUB = { events:[], news:[], site:{ hero:null, photos:[] }, council:[] };
+let user = null;
+
+/* ---------- talking to the server ---------- */
+let TOKEN = null;
+try { TOKEN = sessionStorage.getItem('mt_token') || localStorage.getItem('mt_token'); } catch {}
+const keepToken = (t, remember) => { TOKEN = t; try { sessionStorage.removeItem('mt_token'); localStorage.removeItem('mt_token'); if (t) (remember ? localStorage : sessionStorage).setItem('mt_token', t); } catch {} };
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(CONFIG.api + path, { method: body ? 'POST' : 'GET', headers: { 'content-type':'application/json', ...(TOKEN ? { authorization:'Bearer ' + TOKEN } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  } catch { throw new Error('אין חיבור לשרת. בדקו את החיבור לאינטרנט.'); }
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== '/api/login') { keepToken(null); user = null; DB = EMPTY(); setTimeout(() => { location.hash = 'login'; toast('צריך להתחבר מחדש'); }, 0); }
+  if (!r.ok) { const e = new Error(data.error || 'משהו השתבש'); e.status = r.status; throw e; }
+  return data;
+}
+function applyState(st) {
+  DB = { ...EMPTY(), ...st };
+  user = DB.people.find(p => p.id === st.me.id) || st.me;
+  Object.assign(user, st.me);
+}
+const refresh = async () => applyState(await api('/api/state'));
+// Every change goes through the server, which checks permissions and returns the new state.
+async function act(a, payload = {}) {
+  try { const r = await api('/api/act', { a, ...payload }); applyState(r.state); return r; }
+  catch (e) { toast(e.message); throw e; }
+}
+const save = () => {};      // kept so older calls stay harmless; the server saves
+const logAct = () => {};    // the server writes the log
+
+/* ---------- people + permissions (the same rules run again on the server) ---------- */
+const P = id => DB.people.find(p => p.id === id);
+const students = () => DB.people.filter(p => p.status !== 'staff');
+const isSec = p => !!p && DB.secRoles.includes(p.role);
+const isLeader = p => !!p && DB.groups.some(g => g.leader === p.id);
+const yearsIn = p => p?.joined ? CONFIG.schoolYear - p.joined + 1 : null;   // 1 = first year in the council
+function can(p, key) {
+  if (!p) return false;
+  if (p.sys === 'admin') return true;
+  if (key === 'users.manage') return false;
+  const cols = ['member', ...(isSec(p) ? ['secretariat'] : []), ...(isLeader(p) ? ['leader'] : [])];
+  const ok = cols.some(c => DB.perms[c]?.includes(key));
+  return key === 'ai.use' ? ok && !!p.ai : ok;
+}
+// Council rules (Daniel): up to 2 representatives per class (ט׳–י״ב), unlimited activists,
+// only representatives vote for the secretariat, candidates from their second year in the council.
+const canRunForSec = p => !!p && p.status !== 'staff' && yearsIn(p) >= 2;
+const canVoteSec = p => !!p && p.status === 'rep';
+const runReason = p => p.status === 'staff' ? 'צוות מלווה לא מתמודד' : !p.joined ? 'לא הוגדרה שנת הצטרפות למועצה' : yearsIn(p) < 2 ? 'אפשר להתמודד רק מהשנה השנייה במועצה' : '';
+const ELECTION_GRADES = ['ט׳','י׳','י״א','י״ב'];
+const MAX_REPS = 2;
+const gradeOf = cls => (cls || '').split(' ')[0];
+const eligible = (v, p) => (v.aud === 'all' && p.status !== 'staff') || (v.aud === 'reps' && p.status === 'rep') || (v.aud === 'sec' && isSec(p)) ||
+  (v.aud?.startsWith('group:') && !!DB.groups.find(g => 'group:' + g.id === v.aud)?.members.includes(p.id));
+const inAudience = (v, p) => eligible(v, p) || p.sys === 'admin';   // admins can see every vote, but vote only where they belong
+const audLabel = a => a === 'all' ? 'כל המועצה' : a === 'reps' ? 'נציגי כיתות' : a === 'sec' ? 'המזכירות' : 'קבוצה: ' + (DB.groups.find(g => 'group:' + g.id === a)?.name || '—');
+const audSize = a => a === 'all' ? students().length : a === 'reps' ? students().filter(p => p.status === 'rep').length : a === 'sec' ? DB.people.filter(isSec).length : DB.groups.find(g => 'group:' + g.id === a)?.members.length || 0;
+const sysLabel = p => p.sys === 'admin' ? 'מנהל/ת מערכת' : isSec(p) ? 'מזכירות' : isLeader(p) ? 'ראש/ת קבוצה' : 'חבר/ה';
+
+/* ===================== helpers ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS = {
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+  vote:'<path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  board:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>', chevL:'<path d="m15 18-6-6 6-6"/>',
+  arrowR:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  ballot:'<path d="M5 11h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9Z"/><path d="M9 11V4h6v7M9 16h6"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 6l2 2M14 8l2 2"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  send:'<path d="m4 12 16-8-6 16-3-7-7-1Z"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/>',
+  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
+  crown:'<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z"/>',
+};
+const ico = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const paintIcons = root => root.querySelectorAll('[data-ico]').forEach(el => { el.insertAdjacentHTML('afterbegin', ico(el.dataset.ico)); el.removeAttribute('data-ico'); });
+
+// Name colours a member can pick. Each has a light and a dark version so it stays readable in both themes.
+const NAME_COLORS = { violet:['#5a49d6','#a79dff'], blue:['#1d5fbf','#7fb0ff'], teal:['#0f7480','#5ccad6'], green:['#2f7a43','#6fd08b'],
+  amber:['#9a5a00','#f0b44a'], orange:['#b0502a','#ff9b6b'], red:['#b3261e','#ff8a80'], pink:['#9c3a6e','#f48fc4'] };
+const nameStyle = p => p?.color && NAME_COLORS[p.color] ? ` style="color:light-dark(${NAME_COLORS[p.color][0]},${NAME_COLORS[p.color][1]})"` : '';
+const AVC = ['#5a49d6','#0f7480','#b0502a','#2f7a43','#9c3a6e','#476a9e'];
+const initials = n => n.split(' ').map(w => w[0]).slice(0,2).join('');
+const av = (p, cls='') => !p ? '' : p.photo
+  ? `<img class="av ${cls}" src="${p.photo}" alt="">`
+  : `<span class="av ${cls}" style="background:${p.color && NAME_COLORS[p.color] ? NAME_COLORS[p.color][0] : AVC[Math.abs([...p.id].reduce((a,c) => a + c.charCodeAt(0), 0)) % AVC.length]}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+const nm = p => p ? `<b${nameStyle(p)}>${esc(p.name)}</b>` : '<b>—</b>';
+const first = p => p ? p.name.split(' ')[0] : '';
+
+const D = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const iso = (y,m,d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const todayIso = iso(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+const nowIso = () => { const d = new Date(); return `${iso(d.getFullYear(), d.getMonth(), d.getDate())}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const days = s => Math.round((D(s) - TODAY) / 864e5);
+const dm = s => { const d = D(s); return `${d.getDate()}.${d.getMonth()+1}`; };
+const dmt = s => s ? `${dm(s.slice(0,10))}, ${s.slice(11,16)}` : 'אף פעם';
+const WD = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const wdShort = s => 'יום ' + WD[D(s).getDay()];
+const fmt = (s, o) => new Intl.DateTimeFormat('he-IL', o).format(D(s));
+const rel = s => { const n = days(s); return n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'מחרתיים' : n > 2 ? `בעוד ${n} ימים` : n === -1 ? 'אתמול' : `לפני ${-n} ימים`; };
+
+// Hebrew calendar date written in Hebrew letters, e.g. "ט׳ בטבת תשפ״ז"
+function gem(n) {
+  const V = [[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
+  n %= 1000; let s = '';
+  while (n >= 100) { const [v,l] = V.find(([v]) => v <= n); s += l; n -= v; }
+  if (n === 15) s += 'טו'; else if (n === 16) s += 'טז';
+  else while (n > 0) { const [v,l] = V.find(([v]) => v <= n); s += l; n -= v; }
+  return s.length === 1 ? s + '׳' : s.slice(0,-1) + '״' + s.slice(-1);
+}
+function hebDate(d) {
+  try {
+    const p = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { day:'numeric', month:'long', year:'numeric' }).formatToParts(d);
+    const get = t => p.find(x => x.type === t)?.value || '';
+    const day = parseInt(get('day')), year = parseInt(get('year'));
+    if (isNaN(day) || isNaN(year)) return '';
+    return `${gem(day)} ב${get('month').replace(/^ב/,'')} ${gem(year)}`;
+  } catch { return ''; }
+}
+
+const toastEl = $('#toast'); let tt;
+const toast = m => { toastEl.textContent = m; toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(() => toastEl.hidden = true, 2800); };
+const copy = async (text, msg = 'הועתק') => { try { await navigator.clipboard.writeText(text); toast(msg); } catch { toast('לא הצלחנו להעתיק. אפשר לסמן ולהעתיק ידנית.'); } };
+
+// Readable random passwords for first logins: "kavo-mite-4827". Uses the browser's crypto random.
+function genPassword() {
+  const C = 'bdfgklmnprstvz', V = 'aeiou', r = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const syl = () => C[r(C.length)] + V[r(V.length)] + C[r(C.length)] + V[r(V.length)];
+  return `${syl()}-${syl()}-${String(1000 + r(9000))}`;
+}
+function pwChecks(pw, old) {
+  return [
+    [pw.length >= DB.security.minLen, `לפחות ${DB.security.minLen} תווים`],
+    [/[A-Za-zא-ת]/.test(pw) && /\d/.test(pw), 'אותיות ומספרים'],
+    [!old || pw !== old, 'שונה מהסיסמה הזמנית'],
+    [!/^(.)\1+$/.test(pw) && !/^(1234|password|qwerty)/i.test(pw), 'לא סיסמה צפויה (כמו 1234)'],
+  ];
+}
+// Shrinks an uploaded photo so it fits in storage: longest side 512px (avatars) or 1600px (site photos), JPEG.
+function readPhoto(file, max) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type)) return rej(new Error('type'));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); };
+    img.onerror = () => rej(new Error('read')); img.src = url;
+  });
+}
+
+/* ===================== public site ===================== */
+const busy = (form, on) => form.querySelectorAll('button[type=submit]').forEach(b => b.disabled = on);
+document.querySelectorAll('[data-school]').forEach(e => e.textContent = CONFIG.school);
+document.querySelectorAll('[data-school-full]').forEach(e => e.textContent = CONFIG.schoolFull);
+$('#year').textContent = TODAY.getFullYear();
+
+const personLine = p => p.role || STATUS[p.status] || 'חבר/ת מועצה';
+// Public pages read the public part of the server (events, news, photos, secretariat names). Logged-in members get the same from their state.
+async function loadPublic() { try { PUB = await api('/api/public'); } catch {} renderPublic(); }
+function renderPublic() {
+  const src = user ? { events: DB.events, news: DB.news, site: DB.site, council: DB.people.filter(p => isSec(p) || STAFF_ROLES.includes(p.role)) } : PUB;
+  const evs = src.events.slice().sort((a,b) => a.d.localeCompare(b.d));
+  const up = evs.filter(e => days(e.d) >= 0);
+  const nx = up[0];
+  $('#nextEvent').innerHTML = nx
+    ? `<small>האירוע הקרוב · ${esc(rel(nx.d))}</small><h3>${esc(nx.title)}</h3>
+       <div class="meta"><span>${ico('calendar')}${esc(wdShort(nx.d))}, ${esc(dm(nx.d))}</span><span>${ico('clock')}${esc(nx.t)}</span><span>${ico('pin')}${esc(nx.place)}</span></div>`
+    : `<small>האירוע הקרוב</small><h3>עוד לא פורסמו אירועים</h3>`;
+  const ph = $('#heroPhoto');
+  if (src.site.hero) { ph.style.backgroundImage = `url("${src.site.hero}")`; ph.classList.add('has'); ph.textContent = ''; }
+  else { ph.style.backgroundImage = ''; ph.classList.remove('has'); ph.innerHTML = esc(CONFIG.schoolFull); }
+  $('#pubEvents').innerHTML = up.map(e => `
+    <article class="ev">
+      <div class="dt"><b>${D(e.d).getDate()}</b><span>${esc(fmt(e.d,{month:'long'}))} · ${esc(fmt(e.d,{weekday:'long'}))}</span></div>
+      <div><span class="tag">${esc(e.cat)}</span></div>
+      <h3>${esc(e.title)}</h3><p>${esc(e.text)}</p>
+      <div class="meta"><span>${ico('clock')}${esc(e.t)}</span>${e.place ? `<span>${ico('pin')}${esc(e.place)}</span>` : ''}</div>
+    </article>`).join('') || '<p class="empty">עוד לא פורסמו אירועים. הם יופיעו כאן ברגע שהמועצה תפרסם אותם.</p>';
+  $('#pubNews').innerHTML = src.news.slice().sort((a,b) => b.d.localeCompare(a.d)).map(n => `<article><time datetime="${esc(n.d)}">${esc(fmt(n.d,{day:'numeric',month:'long'}))}</time><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></article>`).join('') || '<p class="empty">אין הודעות עדיין.</p>';
+  const order = r => { const i = (DB.secRoles.length ? DB.secRoles : ['יו״ר המועצה','סגן/ית יו״ר','מזכיר/ת המועצה','דובר/ת המועצה','מבקר/ת המועצה','מנהל/ת פרויקטים']).indexOf(r); return i < 0 ? 99 : i; };
+  $('#pubPeople').innerHTML = src.council.slice().sort((a,b) => order(a.role) - order(b.role))
+    .map(p => `<div class="person">${av(p)}<div>${nm(p)}<span>${esc(p.role || '')}</span></div></div>`).join('') || '<p class="empty">בקרוב.</p>';
+  const info = src.site.info || {};
+  $('#pubFacts').innerHTML = [['calendar', info.meet], ['pin', info.room], ['mail', info.email && `<a href="mailto:${esc(info.email)}" dir="ltr">${esc(info.email)}</a>`]].filter(x => x[1]).map(([i, t]) => `<div>${ico(i)}${i === 'mail' ? t : esc(t)}</div>`).join('');
+  document.querySelectorAll('[data-email]').forEach(e => e.innerHTML = info.email ? `<a href="mailto:${esc(info.email)}" dir="ltr">${esc(info.email)}</a>` : '');
+  const g = $('#pubGallery');
+  if (g) { g.hidden = !src.site.photos.length; $('#pubGalleryGrid').innerHTML = src.site.photos.map(x => `<figure><img src="${x.src}" alt="${esc(x.caption)}"><figcaption>${esc(x.caption)}</figcaption></figure>`).join(''); }
+}
+
+$('#menuBtn').addEventListener('click', e => { const o = $('#pubnav').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
+$('#pubnav').addEventListener('click', e => { if (e.target.closest('a')) $('#pubnav').classList.remove('open'); });
+$('#ideaForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, text = $('#ideaText').value.trim(), ok = $('#ideaOk');
+  if (!text) { $('#ideaText').focus(); return; }
+  busy(f, true);
+  try {
+    await api('/api/idea', { text, name:$('#ideaName').value, grade:$('#ideaGrade').value, topic:$('#ideaTopic').value, anon:$('#ideaAnon').checked });
+    f.reset(); ok.textContent = 'ההצעה התקבלה, תודה. המועצה תעבור עליה באסיפה הקרובה.'; ok.classList.remove('bad');
+  } catch (x) { ok.textContent = x.message; ok.classList.add('bad'); }
+  ok.hidden = false; busy(f, false);
+});
+
+/* ===================== login: the server checks the password, hashes it, and locks after failed attempts ===================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pwt'); if (!b) return;
+  const i = document.getElementById(b.dataset.for), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה');
+});
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, q = $('#loginName').value.trim().replace(/\s+/g,' '), pass = $('#loginPass').value, err = $('#loginErr');
+  const fail = m => { err.textContent = m; err.hidden = false; $('#loginPass').value = ''; };
+  if (!q || !pass) return fail('צריך למלא שם או מספר פרופיל, וסיסמה.');
+  busy(f, true);
+  try {
+    const r = await api('/api/login', { q, pass });
+    keepToken(r.token, $('#remember').checked);
+    err.hidden = true; f.reset();
+    if (r.mustChange) { user = r.me; route(); }
+    else { await refresh(); location.hash = 'dashboard'; route(); }
+  } catch (x) { fail(x.message); }
+  busy(f, false);
+});
+
+// First login: the dashboard does not open until the temporary password is replaced (the server enforces this too).
+const firstRules = pw => pwChecks(pw).filter((_, i) => i !== 2);
+function renderRules() {
+  const pw = $('#newPass').value, checks = firstRules(pw);
+  $('#pwRules').innerHTML = checks.map(([ok, l]) => `<li class="${ok ? 'ok' : ''}">${l}</li>`).join('') + '<li>שונה מהסיסמה הזמנית</li>';
+  const score = checks.filter(([ok]) => ok).length + 1 + (pw.length >= DB.security.minLen + 4 ? 1 : 0) + (/[^A-Za-z0-9א-ת]/.test(pw) ? 1 : 0);
+  const m = $('#pwMeter'); m.style.width = pw ? Math.min(100, score / 6 * 100) + '%' : '0';
+  m.style.background = score <= 2 ? 'var(--bad)' : score <= 4 ? 'var(--warn)' : 'var(--ok)';
+}
+$('#newPass').addEventListener('input', renderRules);
+$('#firstForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, pw = $('#newPass').value, err = $('#firstErr');
+  const bad = firstRules(pw).find(([ok]) => !ok);
+  if (bad) { err.textContent = 'הסיסמה צריכה: ' + bad[1] + '.'; err.hidden = false; return; }
+  if (pw !== $('#newPass2').value) { err.textContent = 'שתי הסיסמאות לא זהות.'; err.hidden = false; return; }
+  busy(f, true);
+  try {
+    await api('/api/password', { pass: pw });
+    err.hidden = true; f.reset(); await refresh(); toast('הסיסמה נשמרה. ברוך/ה הבא/ה!');
+    location.hash = 'dashboard'; route();
+  } catch (x) { err.textContent = x.message; err.hidden = false; }
+  busy(f, false);
+});
+
+async function logout() {
+  try { if (TOKEN) await api('/api/logout', {}); } catch {}
+  keepToken(null); user = null; DB = EMPTY(); location.hash = 'home'; renderPublic(); toast('התנתקת מהמערכת');
+}
+
+/* ===================== dashboard shell ===================== */
+const NAV = [
+  ['עבודה שוטפת', [['dashboard','סקירה','grid'],['calendar','לוח שנה','calendar'],['votes','הצבעות','vote'],['tasks','משימות','board']]],
+  ['מנהלת המועצה', [['members','חברי המועצה','users'],['groups','קבוצות','layers'],['elections','בחירות','ballot'],['attendance','נוכחות','clip']]],
+  ['כלים', [['ai','עוזר AI','spark','ai.use']]],
+  ['ניהול המערכת', [['users','משתמשים וכניסה','key','users.manage'],['perms','תפקידים והרשאות','shield','users.manage'],['content','תוכן האתר','image','content.edit'],['security','אבטחה ויומן','lock','security.view']]],
+];
+const PAGE = Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, t, i, perm]) => [k, { t, i, perm }])));
+PAGE.me = { t:'האזור האישי', i:'user' };
+const TABS = ['dashboard','calendar','votes','tasks'];
+const allowed = k => PAGE[k] && (!PAGE[k].perm || can(user, PAGE[k].perm));
+const content = $('#content');
+let page = 'dashboard';
+
+const badge = k => {
+  const n = k === 'votes' ? pendingVotes().length
+    : k === 'users' ? DB.requests.filter(r => r.status === 'open').length + DB.people.filter(p => p.locked).length
+    : k === 'ai' && can(user,'ai.approve') ? DB.ai.approvals.length
+    : k === 'elections' ? (DB.election.phase === 'voting' && canVoteSec(user) && !DB.election.myBallot ? 1 : 0) : 0;
+  return n ? `<span class="cnt">${n}</span>` : '';
+};
+const navHTML = () => NAV.map(([h, items]) => { const vis = items.filter(([k]) => allowed(k)); return vis.length ? `<div class="nsec"><h3>${h}</h3>${vis.map(([k, t, i]) => `<a href="#${k}" class="${k === page ? 'on' : ''}">${ico(i)}${t}${badge(k)}</a>`).join('')}</div>` : ''; }).join('');
+const greet = () => { const h = new Date().getHours(); return h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'; };
+
+function renderShell() {
+  $('#dnav').innerHTML = navHTML();
+  $('#sheetNav').innerHTML = navHTML() + `<div class="nsec"><h3>עוד</h3><a href="#me">${ico('user')}האזור האישי</a><a href="#schedule">${ico('clock')}מערכת שעות</a><a href="#home">${ico('globe')}לאתר הציבורי</a></div>`;
+  $('#tabbar').innerHTML = TABS.map(k => `<a href="#${k}" class="${k === page ? 'on' : ''}">${ico(PAGE[k].i)}${PAGE[k].t}${badge(k)}</a>`).join('')
+    + `<button data-act="openSheet" class="${TABS.includes(page) ? '' : 'on'}">${ico('more')}עוד</button>`;
+  $('#uchip').innerHTML = `<a class="ulink" href="#me" title="האזור האישי">${av(user)}<span>${nm(user)}<small>${esc(user.id)}</small></span></a>
+    <button class="ulog" data-act="logout" aria-label="התנתקות" title="התנתקות">${ico('logout','flip')}</button>`;
+  const heb = hebDate(TODAY);
+  $('#ptitle').textContent = page === 'dashboard' ? `${greet()}, ${first(user)}` : PAGE[page].t;
+  $('#psub').textContent = page === 'dashboard' ? fmt(todayIso,{weekday:'long',day:'numeric',month:'long'}) + (heb ? ' · ' + heb : '') : '';
+  $('#pacts').innerHTML = '';
+  closeSheet();
+}
+function renderDash(k) {
+  page = allowed(k) || k === 'me' ? k : 'dashboard';
+  renderShell();
+  content.innerHTML = RENDER[page]();
+  document.title = `${PAGE[page].t} · מועצת התלמידים`;
+}
+const rerender = () => renderDash(page);
+const openSheet = () => { $('#sheet').hidden = false; $('#sheetbg').hidden = false; };
+const closeSheet = () => { $('#sheet').hidden = true; $('#sheetbg').hidden = true; };
+
+/* ----- dialogs ----- */
+const dlg = $('#dlg'), dlgForm = $('#dlgForm'); let onSave = null;
+function openDialog(title, body, save, { ok = 'שמירה', danger = false, noCancel = false } = {}) {
+  dlgForm.innerHTML = `<h2>${title}</h2>${body}<div class="row">${noCancel ? '' : '<button type="button" class="btn ghost" data-act="dlgClose">ביטול</button>'}${ok ? `<button class="btn${danger ? ' danger' : ''}" type="submit">${ok}</button>` : ''}</div>`;
+  onSave = save; dlgGen++; if (!dlg.open) dlg.showModal(); dlgForm.querySelector('input:not([type=checkbox]),select,textarea')?.focus();
+}
+// Saves can wait for the server: the dialog stays open (buttons off) until the answer, and stays open on an error.
+let dlgGen = 0;
+dlgForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const gen = dlgGen, btns = dlgForm.querySelectorAll('.row button');
+  btns.forEach(x => x.disabled = true);
+  let r; try { r = onSave ? await onSave() : undefined; } catch { r = false; }
+  if (gen !== dlgGen) return;            // the save opened a new dialog (for example, the new passwords)
+  btns.forEach(x => x.disabled = false);
+  if (r !== false) dlg.close();
+});
+const confirmBox = (title, text, fn, ok = 'אישור', danger = true) => openDialog(title, `<p>${text}</p>`, fn, { ok, danger });
+const peopleOpts = (sel, list = DB.people) => list.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)} · ${esc(p.id)}</option>`).join('');
+
+/* ----- search palette: pages, people, tasks, events, votes ----- */
+const pal = $('#palette'); let palIdx = 0, palItems = [];
+function palSearch() {
+  const q = $('#palQ').value.trim();
+  const has = s => !q || String(s).includes(q) || String(s).toLowerCase().includes(q.toLowerCase());
+  palItems = [
+    ...Object.entries(PAGE).filter(([k]) => allowed(k) || k === 'me').filter(([, v]) => has(v.t)).map(([k, v]) => ({ h:'#' + k, i:v.i, t:v.t, s:'עמוד' })),
+    ...DB.people.filter(p => has(p.name) || has(p.id)).map(p => ({ h:'#members', i:'user', t:p.name, s:p.id })),
+    ...DB.tasks.filter(t => q && has(t.title)).map(t => ({ h:'#tasks', i:'board', t:t.title, s:'משימה' })),
+    ...DB.events.filter(e => q && has(e.title)).map(e => ({ h:'#calendar', i:'calendar', t:e.title, s:dm(e.d) })),
+    ...DB.votes.filter(v => q && has(v.title) && inAudience(v, user)).map(v => ({ h:'#votes', i:'vote', t:v.title, s:'הצבעה' })),
+  ].slice(0, 12);
+  palIdx = Math.min(palIdx, Math.max(0, palItems.length - 1));
+  $('#palRes').innerHTML = palItems.map((x, i) => `<a href="${x.h}" class="${i === palIdx ? 'on' : ''}">${ico(x.i)}${esc(x.t)}<small>${esc(x.s)}</small></a>`).join('') || '<p class="empty" style="padding:10px">לא נמצא.</p>';
+}
+const openPalette = () => { $('#palQ').value = ''; palIdx = 0; palSearch(); pal.showModal(); };
+$('#palQ').addEventListener('input', () => { palIdx = 0; palSearch(); });
+$('#palQ').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palIdx = (palIdx + (e.key === 'ArrowDown' ? 1 : -1) + palItems.length) % Math.max(1, palItems.length); palSearch(); }
+  if (e.key === 'Enter' && palItems[palIdx]) { pal.close(); location.hash = palItems[palIdx].h.slice(1); }
+});
+$('#palRes').addEventListener('click', e => { if (e.target.closest('a')) pal.close(); });
+pal.addEventListener('click', e => { if (e.target === pal) pal.close(); });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !$('#app').hidden) { e.preventDefault(); openPalette(); } });
+
+/* ----- one click handler for every [data-act] button ----- */
+const ACT = {
+  logout, openSheet, closeSheet, search: openPalette,
+  dlgClose: () => dlg.close(),
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const fn = ACT[b.dataset.act]; if (!fn) return;
+  if (b.tagName === 'A') e.preventDefault();
+  fn(b, e);
+});
+document.addEventListener('change', e => { const b = e.target.closest('[data-change]'); if (b && ACT[b.dataset.change]) ACT[b.dataset.change](b, e); });
+
+/* ===================== everyday pages ===================== */
+let calY = TODAY.getFullYear(), calM = TODAY.getMonth(), calSel = null, vTab = 'open', taskView = 'all', memFilter = 'all';
+const absences = id => [...(DB.att.rows[id] || '')].filter(c => c === 'a').length;
+const pendingVotes = () => DB.votes.filter(v => v.status === 'open' && eligible(v, user) && !v.voters.includes(user.id));
+const myVotes = () => DB.votes.filter(v => inAudience(v, user));
+
+function overview() {
+  const pv = pendingVotes(), openV = myVotes().filter(v => v.status === 'open');
+  const mine = DB.tasks.filter(t => t.owner === user.id && t.status !== 'done');
+  const soon = mine.filter(t => days(t.due) <= 7).length;
+  const nmt = DB.meetings.find(m => days(m.d) >= 0);
+  const hasAtt = user.id in DB.att.rows, abs = absences(user.id);
+  const el = DB.election;
+  const todo = user.sys === 'admin' || can(user,'ai.approve') ? [
+    [DB.requests.filter(r => r.status === 'open').length, 'בקשות להחלפת סיסמה', '#users'],
+    [DB.people.filter(p => p.locked).length, 'חשבונות נעולים', '#users'],
+    [can(user,'ai.approve') ? DB.ai.approvals.length : 0, 'שינויים שה־AI מחכה לאישור עליהם', '#ai'],
+  ].filter(([n]) => n) : [];
+  return `
+  ${el.phase === 'voting' && canVoteSec(user) && !el.myBallot ? `<div class="banner">${ico('ballot')}<span><b>הבחירות למזכירות פתוחות.</b> כנציג/ת כיתה, הקול שלך נחוץ. ההצבעה נסגרת ${esc(rel(el.closes))}.</span><a class="btn sm" href="#elections">להצבעה</a></div>` : ''}
+  ${todo.length ? `<div class="banner">${ico('shield')}<span><b>מחכה לטיפול שלך:</b> ${todo.map(([n, l, h]) => `<a href="${h}" style="color:inherit">${n} ${l}</a>`).join(' · ')}</span></div>` : ''}
+  <div class="stats">
+    <div class="stat ${pv.length ? 'hi' : ''}"><small>הצבעות שמחכות לך</small><b>${pv.length}</b><span>${openV.length} פתוחות כרגע</span></div>
+    <div class="stat"><small>המשימות שלך</small><b>${mine.length}</b><span>${soon ? `${soon} עם יעד בשבוע הקרוב` : 'אין יעדים בשבוע הקרוב'}</span></div>
+    <div class="stat"><small>האסיפה הבאה</small><b>${nmt ? `${esc(wdShort(nmt.d))}, ${esc(dm(nmt.d))}` : '—'}</b><span>${nmt ? `${esc(nmt.t)} · ${esc(nmt.room)}` : 'עוד לא נקבעה'}</span></div>
+    <div class="stat ${hasAtt && abs >= CONFIG.maxAbsences ? 'bad' : ''}"><small>ההיעדרויות שלך</small><b>${hasAtt ? `${abs} מתוך ${CONFIG.maxAbsences}` : '—'}</b><span>${hasAtt ? 'היעדרויות לא מוצדקות במחצית' : 'אין רישום נוכחות'}</span></div>
+  </div>
+  <div class="cols">
+    <div class="stack-y">
+      ${nmt ? `<section class="card"><h2>האסיפה הבאה <a href="#calendar">ללוח השנה</a></h2>
+        <div class="mhead"><div class="dbox"><small>${esc(fmt(nmt.d,{month:'short'}))}</small><b>${D(nmt.d).getDate()}</b></div>
+        <div><b>${esc(rel(nmt.d))}, ${esc(fmt(nmt.d,{weekday:'long'}))}</b><div class="meta" style="margin-top:2px"><span>${ico('clock')}${esc(nmt.t)}</span><span>${ico('pin')}${esc(nmt.room)}</span></div></div></div>
+        ${nmt.agenda.length ? `<p class="mute" style="font-size:14px;margin-top:16px">סדר היום</p><ol class="agenda">${nmt.agenda.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : `<p class="empty" style="margin-top:12px">סדר היום יפורסם יום לפני האסיפה.</p>`}
+      </section>` : ''}
+      <section class="card"><h2>הצבעות פתוחות <a href="#votes">לכל ההצבעות</a></h2>
+        ${openV.length ? openV.map(v => { const did = v.voters.includes(user.id); return `<div class="li"><div class="t"><b>${esc(v.title)}</b><span>${esc(audLabel(v.aud))} · נסגרת ${esc(rel(v.closes))} · ${v.voters.length} מתוך ${audSize(v.aud)} הצביעו</span></div>${did ? '<span class="pill ok">הצבעת</span>' : eligible(v, user) ? '<a class="btn sm" href="#votes">להצבעה</a>' : '<span class="pill n">צפייה</span>'}</div>`; }).join('') : '<p class="empty">אין הצבעות פתוחות עבורך.</p>'}
+      </section>
+    </div>
+    <div class="stack-y">
+      <section class="card" id="myTT">${myTTCard()}</section>
+      <section class="card"><h2>המשימות שלך <a href="#tasks">ללוח המשימות</a></h2>
+        ${mine.length ? mine.map(t => { const n = days(t.due); return `<div class="li"><div class="t"><b>${esc(t.title)}</b><span class="${n < 0 ? 'late' : ''}">${n < 0 ? 'באיחור · ' : ''}יעד: ${esc(wdShort(t.due))}, ${esc(dm(t.due))}</span></div><span class="pill ${t.status === 'doing' ? 'warn' : 'n'}">${t.status === 'doing' ? 'בתהליך' : 'לביצוע'}</span></div>`; }).join('') : '<p class="empty">אין לך משימות פתוחות.</p>'}
+      </section>
+      ${DB.internal.length ? `<section class="card"><h2>הודעות לחברי המועצה</h2>
+        ${DB.internal.map(m => { const p = P(m.from); return `<div class="li" style="align-items:flex-start">${av(p)}<div class="t"><span>${esc(p?.name || '')} · ${esc(fmt(m.d,{day:'numeric',month:'long'}))}</span><b style="font-weight:400">${esc(m.text)}</b></div></div>`; }).join('')}
+      </section>` : ''}
+    </div>
+  </div>`;
+}
+
+// "My class today": next school day for the member's own class, straight from the Shahaf timetable.
+let myTTData = null, myTTFor = null;
+function myTTCard() {
+  if (!user.cls) return `<h2>המערכת שלי</h2><p class="empty">לא הוגדרה לך כיתה. מנהלי המערכת יכולים להגדיר אותה ב״משתמשים וכניסה״.</p>`;
+  const c = SAMPLE_CLASSES.find(x => x.name === user.cls);
+  if (!c) return `<h2>המערכת שלי</h2><p class="empty">הכיתה ${esc(user.cls)} לא נמצאה בשחף.</p>`;
+  if (myTTFor !== c.id) {
+    myTTFor = c.id; myTTData = null;
+    if (!CONFIG.timetableApi) myTTData = sampleData(c.id, 0);
+    else fetch(`${CONFIG.timetableApi.replace(/\/$/,'')}/api/class?cls=${c.id}&week=0`).then(r => r.ok ? r.json() : null)
+      .then(d => { myTTData = d || 'err'; const el = $('#myTT'); if (el) el.innerHTML = myTTCard(); }).catch(() => { myTTData = 'err'; const el = $('#myTT'); if (el) el.innerHTML = myTTCard(); });
+  }
+  const head = `<h2>המערכת של ${esc(user.cls)} <a href="#schedule" data-act="openMyClass" data-cls="${c.id}">למערכת המלאה</a></h2>`;
+  if (!myTTData) return head + '<p class="empty">טוען...</p>';
+  if (myTTData === 'err') return head + '<p class="empty">לא הצלחנו לטעון את המערכת כרגע.</p>';
+  const w = myTTData.week, di = w?.days.findIndex(d => d.date >= todayIso);
+  if (!w || di < 0) return head + '<p class="empty">אין מערכת לשבוע הזה.</p>';
+  const d = w.days[di], rows = w.grid.map((r, i) => ({ p:w.periods[i], c:r[di] })).filter(x => x.c.lessons.length || x.c.changes.length);
+  const changes = rows.flatMap(x => x.c.changes.map(ch => ({ ...ch, n:x.p.n })));
+  return head + `<p style="margin-bottom:8px"><b>${d.date === todayIso ? 'היום' : esc(rel(d.date))}</b>, ${esc(fmt(d.date,{weekday:'long'}))} ${esc(dm(d.date))}${d.holiday ? ` · <span class="mute">${esc(d.holiday)}</span>` : ''}</p>
+    ${rows.length ? `<p class="note-s">מתחילים בשיעור ${rows[0].p.n} (${esc(rows[0].p.start)}) ומסיימים ב־${esc(rows[rows.length - 1].p.end)}</p>` : '<p class="empty">אין שיעורים.</p>'}
+    ${changes.length ? `<div style="display:grid;gap:6px;margin-top:10px">${changes.map(ch => `<span class="ch ${ch.type}"><i>שיעור ${ch.n}</i> · ${esc(ch.type === 'sub' && ch.substitute ? `${ch.substitute} במקום ${ch.replaces}` : ch.text)}</span>`).join('')}</div>` : '<p class="note-s" style="margin-top:6px">אין שינויים, מבחנים או אירועים.</p>'}`;
+}
+ACT.openMyClass = b => { TT.cls = b.dataset.cls; TT.day = null; TT.data = null; try { localStorage.setItem('mt_cls', TT.cls); } catch {} location.hash = 'schedule'; };
+
+function calItems(s) {
+  return [
+    ...DB.meetings.filter(m => m.d === s).map(m => ({ k:'m', type:'אסיפה', title:'אסיפת מועצה', sub:`${m.t} · ${m.room}` })),
+    ...DB.events.filter(e => e.d === s).map(e => ({ k:'e', type:'אירוע', title:e.title, sub:`${e.t} · ${e.place}` })),
+    ...DB.deadlines.filter(x => x.d === s).map(x => ({ k:'d', type:'דדליין', title:x.title, sub:'עד סוף היום' })),
+  ];
+}
+function calendar() {
+  const ldr = DB.groups.some(g => g.leader === user.id && g.rules.leaderEvents);
+  $('#pacts').innerHTML = can(user,'content.edit') ? `<button class="btn" data-act="editEvent">${ico('plus')}אירוע חדש</button>` : ldr ? `<button class="btn ghost" data-act="proposeEvent">${ico('plus')}הצעת אירוע</button>` : '';
+  const start = new Date(calY, calM, 1).getDay(), n = new Date(calY, calM + 1, 0).getDate();
+  const cells = Array.from({ length:start }, () => '<div class="day out"></div>');
+  for (let d = 1; d <= n; d++) {
+    const s = iso(calY, calM, d), it = calItems(s), dow = (start + d - 1) % 7;
+    cells.push(`<button class="day${s === todayIso ? ' today' : ''}${s === calSel ? ' sel' : ''}${dow === 6 ? ' sat' : ''}" data-act="calDay" data-day="${s}" aria-label="${esc(fmt(s,{day:'numeric',month:'long'}))}${it.length ? `, ${it.length} פריטים` : ''}"><span class="n">${d}</span>${it.slice(0,3).map(i => `<span class="chip k-${i.k}">${esc(i.title)}</span>`).join('')}</button>`);
+  }
+  while (cells.length % 7) cells.push('<div class="day out"></div>');
+  const all = [...new Set([...DB.meetings, ...DB.events, ...DB.deadlines].map(x => x.d))].filter(s => days(s) >= 0).sort();
+  const list = calSel ? [[calSel, calItems(calSel)]] : all.slice(0,6).map(s => [s, calItems(s)]);
+  const label = new Intl.DateTimeFormat('he-IL',{ month:'long', year:'numeric' }).format(new Date(calY, calM, 1));
+  return `<div class="cal">
+    <section class="card">
+      <div class="chead"><button class="ibtn" data-act="calMove" data-d="-1" aria-label="החודש הקודם">${ico('chevR')}</button><h2>${esc(label)}</h2><button class="ibtn" data-act="calMove" data-d="1" aria-label="החודש הבא">${ico('chevL')}</button></div>
+      <div class="month">${WD.map(w => `<div class="wd">${w}</div>`).join('')}${cells.join('')}</div>
+      <div class="key" style="margin:12px 0 0"><span class="chip k-m">אסיפה</span><span class="chip k-e">אירוע</span><span class="chip k-d">דדליין</span></div>
+    </section>
+    <section class="card ilist"><h2>${calSel ? esc(fmt(calSel,{weekday:'long',day:'numeric',month:'long'})) : 'בקרוב'}${calSel ? '<a href="#calendar" data-act="calClear">הכול</a>' : ''}</h2>
+      ${list.flatMap(([s, its]) => its.length ? its.map(i => `<div class="li"><span class="chip k-${i.k}">${i.type}</span><div class="t"><b>${esc(i.title)}</b><span>${calSel ? '' : esc(wdShort(s)) + ', ' + esc(dm(s)) + ' · '}${esc(i.sub)}</span></div></div>`) : ['<p class="empty">אין כלום ביום הזה.</p>']).join('')}
+    </section>
+  </div>`;
+}
+Object.assign(ACT, {
+  calMove: b => { calM += +b.dataset.d; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } calSel = null; content.innerHTML = calendar(); },
+  calDay: b => { calSel = calSel === b.dataset.day ? null : b.dataset.day; content.innerHTML = calendar(); },
+  calClear: () => { calSel = null; content.innerHTML = calendar(); },
+});
+
+/* ----- votes ----- */
+const voteGroups = () => DB.groups.filter(g => g.leader === user.id && g.rules.leaderVotes);
+const canCreateVote = () => can(user,'votes.create') && (isSec(user) || user.sys === 'admin' || DB.perms.member.includes('votes.create')) || voteGroups().length > 0;
+function votes() {
+  if (canCreateVote()) $('#pacts').innerHTML = `<button class="btn" data-act="newVote">${ico('plus')}הצבעה חדשה</button>`;
+  const mineV = myVotes(), list = mineV.filter(v => v.status === vTab);
+  const card = v => {
+    const total = v.counts.reduce((a,b) => a+b, 0), max = Math.max(...v.counts), size = audSize(v.aud);
+    const pct = c => total ? Math.round(c / total * 100) : 0;
+    const manage = (v.by === user.id || user.sys === 'admin') && v.status === 'open' ? `<button class="btn sm ghost" data-act="closeVote" data-id="${v.id}">סגירת ההצבעה עכשיו</button>` : '';
+    const head = `<div class="vh"><h2>${esc(v.title)}</h2><span class="tag">${v.anon ? 'אנונימית' : 'גלויה'}</span></div>${v.text ? `<p class="mute" style="font-size:15px">${esc(v.text)}</p>` : ''}`;
+    const meta = `<span>${ico('users')}${esc(audLabel(v.aud))}</span>`;
+    if (v.status === 'closed') return `<article class="card vote">${head}
+      <div class="vmeta">${meta}<span>${ico('clock')}נסגרה ב־${esc(dm(v.closes))}</span><span>${total} קולות</span></div>
+      <div class="res">${v.options.map((o,i) => `<div class="${v.counts[i] === max && total ? 'win' : ''}"><p><span>${esc(o)}</span><span>${pct(v.counts[i])}% · ${v.counts[i]}</span></p><div class="bar"><i style="width:${pct(v.counts[i])}%"></i></div></div>`).join('')}</div></article>`;
+    const did = v.voters.includes(user.id), canVote = eligible(v, user);
+    return `<article class="card vote">${head}
+      <div class="vmeta">${meta}<span>${ico('clock')}נסגרת ${esc(rel(v.closes))} (${esc(dm(v.closes))})</span><span>${v.voters.length} מתוך ${size} הצביעו</span></div>
+      <div class="prog"><i style="width:${size ? Math.round(v.voters.length / size * 100) : 0}%"></i></div>
+      ${did ? `<p class="voted">ההצבעה שלך נקלטה. התוצאות יוצגו כשההצבעה תיסגר.</p>`
+        : !canVote ? `<p class="locked">${user.status === 'staff' && v.aud === 'all' ? 'צוות מלווה לא מצביע בהצבעות המועצה.' : `צפייה בלבד: ההצבעה מיועדת ל${esc(audLabel(v.aud).replace('קבוצה: ', 'קבוצת '))}.`}</p>`
+        : `<form class="opts" data-vote="${v.id}">${v.options.map((o,i) => `<label class="opt"><input type="radio" name="o-${v.id}" value="${i}" required>${esc(o)}</label>`).join('')}<div><button class="btn" type="submit">שליחת הצבעה</button></div></form>`}
+      ${manage ? `<div>${manage}</div>` : ''}
+    </article>`;
+  };
+  return `<div class="seg" role="tablist"><button data-act="vTab" data-t="open" class="${vTab === 'open' ? 'on' : ''}">פתוחות (${mineV.filter(v => v.status === 'open').length})</button><button data-act="vTab" data-t="closed" class="${vTab === 'closed' ? 'on' : ''}">סגורות (${mineV.filter(v => v.status === 'closed').length})</button></div>
+    <div class="vgrid">${list.map(card).join('') || '<p class="empty">אין הצבעות כאן.</p>'}</div>`;
+}
+Object.assign(ACT, {
+  vTab: b => { vTab = b.dataset.t; content.innerHTML = votes(); },
+  closeVote: b => confirmBox('סגירת ההצבעה', 'ההצבעה תיסגר עכשיו והתוצאות יוצגו לכולם.', async () => { try { await act('vote.close', { id:b.dataset.id }); rerender(); } catch { return false; } }, 'סגירה', false),
+  newVote: () => {
+    const full = can(user,'votes.create') && (isSec(user) || user.sys === 'admin' || DB.perms.member.includes('votes.create'));
+    const auds = [...(full ? [['all','כל המועצה'],['reps','נציגי כיתות בלבד'],['sec','המזכירות']] : []), ...(full ? DB.groups : voteGroups()).map(g => ['group:' + g.id, 'קבוצה: ' + g.name])];
+    openDialog('הצבעה חדשה', `
+      <label class="f">השאלה<input id="nvTitle" required maxlength="90"></label>
+      <label class="f">הסבר קצר (לא חובה)<input id="nvText" maxlength="160"></label>
+      <label class="f">אפשרויות, אחת בכל שורה<textarea id="nvOpts" required>בעד\nנגד\nנמנע/ת</textarea></label>
+      <div class="frow"><label class="f">מי מצביע<select id="nvAud">${auds.map(([v,l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>
+      <label class="f">נסגרת בתאריך<input type="date" id="nvClose" required value="${iso(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 3)}"></label></div>
+      <label class="check"><input type="checkbox" id="nvAnon"> הצבעה אנונימית</label>`,
+    async () => { const title = $('#nvTitle').value.trim(), options = $('#nvOpts').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!title || options.length < 2) { toast('צריך שאלה ולפחות שתי אפשרויות'); return false; }
+      try { await act('vote.create', { title, text:$('#nvText').value.trim(), anon:$('#nvAnon').checked, closes:$('#nvClose').value, aud:$('#nvAud').value, options }); vTab = 'open'; rerender(); toast('ההצבעה נפתחה'); } catch { return false; } },
+    { ok:'פתיחת ההצבעה' });
+  },
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-vote]'); if (!f) return;
+  e.preventDefault();
+  const ch = f.querySelector('input:checked');
+  if (!ch) return toast('צריך לבחור אפשרות');
+  try { await act('vote.cast', { id:f.dataset.vote, option:+ch.value }); rerender(); toast('ההצבעה נקלטה'); } catch {}
+});
+
+/* ----- tasks ----- */
+const COLS = [['todo','לביצוע'],['doing','בתהליך'],['done','הושלם']];
+const taskManager = t => can(user,'tasks.manage') || t.owner === user.id || (t.group && DB.groups.find(g => g.id === t.group)?.leader === user.id && can(user,'tasks.group'));
+function tasks() {
+  $('#pacts').innerHTML = `<select id="taskView" data-change="taskView" style="width:auto;min-height:44px">
+      <option value="all">כל המשימות</option><option value="mine" ${taskView === 'mine' ? 'selected' : ''}>רק שלי</option>
+      ${DB.groups.map(g => `<option value="${g.id}" ${taskView === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    <button class="btn" data-act="newTask">${ico('plus')}משימה חדשה</button>`;
+  const list = DB.tasks.filter(t => taskView === 'all' || (taskView === 'mine' ? t.owner === user.id : t.group === taskView));
+  const acts = t => !taskManager(t) ? '' : t.status === 'todo' ? `<button class="btn sm ghost" data-act="moveTask" data-id="${t.id}" data-to="doing">התחלתי</button>`
+    : t.status === 'doing' ? `<button class="btn sm ghost" data-act="moveTask" data-id="${t.id}" data-to="done">סיימתי</button><button class="btn sm ghost" data-act="moveTask" data-id="${t.id}" data-to="todo">החזרה</button>`
+    : `<button class="btn sm ghost" data-act="moveTask" data-id="${t.id}" data-to="doing">פתיחה מחדש</button>`;
+  return `<div class="board">${COLS.map(([k,l]) => { const ts = list.filter(t => t.status === k).sort((a,b) => a.due.localeCompare(b.due)); return `<section><div class="colh">${l}<span>${ts.length}</span></div><div class="tcol">
+    ${ts.map(t => { const p = P(t.owner), g = DB.groups.find(x => x.id === t.group), late = t.status !== 'done' && days(t.due) < 0; return `<article class="task ${k === 'done' ? 'done' : ''}"><div><span class="tag">${esc(g?.name || 'כללי')}</span></div><b>${esc(t.title)}</b>
+      <div class="tfoot">${p ? av(p) + esc(first(p)) : ''}<span class="due ${late ? 'late' : ''}">${late ? 'באיחור · ' : ''}${esc(dm(t.due))}</span></div><div class="tacts">${acts(t)}${can(user,'tasks.manage') ? `<button class="ibtn sm danger" data-act="delTask" data-id="${t.id}" aria-label="מחיקת המשימה">${ico('trash')}</button>` : ''}</div></article>`; }).join('') || '<p class="empty">ריק</p>'}
+  </div></section>`; }).join('')}</div>`;
+}
+Object.assign(ACT, {
+  taskView: b => { taskView = b.value; rerender(); },
+  moveTask: async b => { try { await act('task.move', { id:b.dataset.id, to:b.dataset.to }); rerender(); } catch {} },
+  delTask: b => confirmBox('מחיקת משימה', 'המשימה תימחק לצמיתות.', async () => { try { await act('task.delete', { id:b.dataset.id }); rerender(); } catch { return false; } }, 'מחיקה'),
+  newTask: () => {
+    // Who can be assigned: managers -> everyone; group leaders -> their group; everyone else -> themselves
+    const myGroups = DB.groups.filter(g => can(user,'tasks.manage') || (g.leader === user.id && can(user,'tasks.group')) || (g.members.includes(user.id) && g.rules.memberTasks));
+    const owners = can(user,'tasks.manage') ? students() : [...new Set([user.id, ...DB.groups.filter(g => g.leader === user.id && can(user,'tasks.group')).flatMap(g => g.members)])].map(P).filter(Boolean);
+    openDialog('משימה חדשה', `
+      <label class="f">מה צריך לעשות<input id="ntTitle" required maxlength="80"></label>
+      <div class="frow"><label class="f">אחראי/ת<select id="ntOwner">${peopleOpts(user.id, owners)}</select></label><label class="f">יעד<input type="date" id="ntDue" required value="${todayIso}"></label></div>
+      <label class="f">קבוצה<select id="ntGroup"><option value="">כללי</option>${myGroups.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label>`,
+    async () => { const title = $('#ntTitle').value.trim(); if (!title) return false;
+      try { await act('task.create', { title, owner:$('#ntOwner').value, due:$('#ntDue').value, group:$('#ntGroup').value || null }); rerender(); toast('המשימה נוספה'); } catch { return false; } });
+  },
+});
+
+/* ----- members ----- */
+function members() {
+  const F = { all:['הכול', () => true], rep:['נציגי כיתות', p => p.status === 'rep'], active:['פעילים', p => p.status === 'active'], sec:['מזכירות', isSec], staff:['צוות', p => p.status === 'staff'] };
+  const list = DB.people.filter(F[memFilter][1]);
+  return `<div class="seg">${Object.entries(F).map(([k, [l, f]]) => `<button data-act="memFilter" data-f="${k}" class="${memFilter === k ? 'on' : ''}">${l} (${DB.people.filter(f).length})</button>`).join('')}</div>
+  <section class="card" style="padding:6px 8px"><table class="tbl stack"><thead><tr><th>חבר/ה</th><th>כיתה</th><th>מעמד</th><th>תפקיד</th><th>קבוצות</th><th>שנה במועצה</th></tr></thead><tbody>
+    ${list.map(p => `<tr><td><span class="who">${av(p)}<span>${nm(p)}<span class="idt">${esc(p.id)}</span></span></span></td><td>${esc(p.cls || '—')}</td>
+      <td>${p.status ? `<span class="pill ${p.status === 'rep' ? 'acc' : 'n'}">${STATUS[p.status]}</span>` : '<span class="mute">לא הוגדר</span>'}</td>
+      <td>${esc(p.role || '—')}</td><td>${DB.groups.filter(g => g.members.includes(p.id)).map(g => esc(g.name) + (g.leader === p.id ? ' (ראש/ת)' : '')).join(', ') || '—'}</td>
+      <td>${yearsIn(p) ? (yearsIn(p) === 1 ? 'ראשונה' : yearsIn(p) === 2 ? 'שנייה' : yearsIn(p) === 3 ? 'שלישית' : yearsIn(p)) : '—'}</td></tr>`).join('')}
+  </tbody></table></section>`;
+}
+ACT.memFilter = b => { memFilter = b.dataset.f; content.innerHTML = members(); };
+
+/* ----- attendance ----- */
+const MARK = { p:['✓','נוכח/ת'], a:['✗','נעדר/ת'], e:['מ','היעדרות מוצדקת'], '-':['·','לא נרשם'] };
+const attStatus = n => n >= CONFIG.maxAbsences ? '<span class="pill bad">חריגה</span>' : n === CONFIG.maxAbsences - 1 ? '<span class="pill warn">קרוב לגבול</span>' : '<span class="pill ok">תקין</span>';
+function attendance() {
+  const key = `<div class="key">${Object.values(MARK).map(([m,l]) => `<span><b>${m}</b> ${l}</span>`).join('')}</div>`;
+  if (!can(user,'attendance.mark')) {
+    const row = DB.att.rows[user.id] || '', n = absences(user.id);
+    if (!row) return `<p class="empty">אין לך רישום נוכחות במחצית הזאת.</p>`;
+    return `<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div class="stat ${n >= CONFIG.maxAbsences ? 'bad' : ''}"><small>היעדרויות לא מוצדקות</small><b>${n} מתוך ${CONFIG.maxAbsences}</b><span>${attStatus(n)}</span></div>
+      <div class="stat"><small>אסיפות במחצית</small><b>${DB.att.dates.length}</b><span>נכחת ב־${[...row].filter(c => c === 'p').length}</span></div></div>
+      <section class="card"><h2>הנוכחות שלך</h2>
+      ${DB.att.dates.map((d,i) => [d, row[i]]).reverse().map(([d, c]) => `<div class="li"><div class="t"><b>${esc(wdShort(d))}, ${esc(dm(d))}</b></div><span class="pill ${c === 'p' ? 'ok' : c === 'a' ? 'bad' : c === 'e' ? 'warn' : 'n'}">${MARK[c || '-'][1]}</span></div>`).join('')}
+      <p class="note-s" style="margin-top:10px">את הנוכחות של כל החברים רואים רק מי שקיבלו הרשאה. טעות ברישום? לפנות למזכיר/ת המועצה.</p></section>`;
+  }
+  const ppl = students().filter(p => p.status);
+  const over = ppl.filter(p => absences(p.id) >= CONFIG.maxAbsences);
+  $('#pacts').innerHTML = `<button class="btn" data-act="markAtt">${ico('clip')}רישום נוכחות לאסיפה</button>`;
+  return `${over.length ? `<p class="flag">${CONFIG.maxAbsences} היעדרויות לא מוצדקות או יותר: ${over.map(p => esc(p.name)).join(', ')}. לפי התקנון צריך לקבוע שיחה עם המנחה.</p>` : ''}
+    ${key}
+    <section class="card" style="padding:6px 8px"><div class="scroll"><table class="tbl att"><thead><tr><th>שם</th>${DB.att.dates.map(d => `<th class="m">${esc(dm(d))}</th>`).join('')}<th class="m">היעדרויות</th><th>מצב</th></tr></thead><tbody>
+    ${ppl.map(p => { const r = DB.att.rows[p.id] || '', n = absences(p.id); return `<tr><td><span class="who">${av(p)}${nm(p)}</span></td>${DB.att.dates.map((d,i) => { const c = r[i] || '-'; return `<td class="m ${c}" title="${MARK[c][1]}">${MARK[c][0]}</td>`; }).join('')}<td class="m">${n}</td><td>${attStatus(n)}</td></tr>`; }).join('')}
+    </tbody></table></div></section>`;
+}
+ACT.markAtt = () => {
+  const ppl = students().filter(p => p.status);
+  openDialog('רישום נוכחות', `
+    <label class="f">תאריך האסיפה<input type="date" id="atDate" value="${todayIso}" required></label>
+    <div style="display:grid;gap:8px;max-height:46vh;overflow-y:auto">${ppl.map(p => `<div class="li" style="padding:6px 0">${av(p)}<div class="t">${nm(p)}<span>${esc(p.cls || '')}</span></div>
+      <select id="at-${p.id}" style="width:auto"><option value="p">נוכח/ת</option><option value="a">נעדר/ת</option><option value="e">מוצדק</option></select></div>`).join('')}</div>`,
+  async () => { const date = $('#atDate').value; if (!date) return false;
+    const codes = Object.fromEntries(ppl.map(p => [p.id, $('#at-' + p.id).value]));
+    try { await act('att.mark', { date, codes }); rerender(); toast('הנוכחות נשמרה'); } catch { return false; } }, { ok:'שמירת הנוכחות' });
+};
+
+/* ----- personal zone ----- */
+function me() {
+  const req = DB.requests.find(r => r.uid === user.id && r.status === 'open');
+  const mine = PERMS.filter(([k]) => can(user, k)).map(([, l]) => l);
+  const g = DB.groups.filter(x => x.members.includes(user.id));
+  return `<div class="cols">
+    <div class="stack-y">
+      <section class="card"><div class="mhead">${av(user,'lg')}<div><h2 style="font-size:22px"${nameStyle(user)}>${esc(user.name)}</h2>
+        <p class="idt" style="font-size:14px">${esc(user.id)}</p>
+        <p class="mute" style="font-size:14px;margin-top:4px">${[user.cls, STATUS[user.status], user.role, sysLabel(user)].filter(Boolean).map(esc).join(' · ')}</p></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+          <label class="btn ghost sm" style="cursor:pointer">${ico('upload')}${user.photo ? 'החלפת תמונה' : 'העלאת תמונה'}<input type="file" accept="image/*" data-change="myPhoto" hidden></label>
+          ${user.photo ? `<button class="btn ghost sm" data-act="rmPhoto">הסרת התמונה</button>` : ''}
+        </div></section>
+      <section class="card"><h2>צבע השם שלך</h2><p class="note-s" style="margin-bottom:10px">כך השם שלך יופיע לכולם במערכת.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="opt sw" data-act="pickColor" data-c="" style="${!user.color ? 'border-color:var(--acc);background:var(--acc-soft)' : ''}">רגיל</button>
+          ${Object.entries(NAME_COLORS).map(([k, [l, d]]) => `<button class="opt sw" data-act="pickColor" data-c="${k}" aria-label="${k}" style="color:light-dark(${l},${d});font-weight:700;${user.color === k ? 'border-color:currentColor;background:var(--bg2)' : ''}">${esc(first(user))}</button>`).join('')}
+        </div></section>
+      <section class="card"><h2>סיסמה</h2>
+        ${req ? `<p class="voted">שלחת בקשה להחלפת סיסמה ב־${esc(dmt(req.at))}. מנהל/ת מערכת יאפס/תאפס אותה ויעביר/תעביר לך סיסמה זמנית.</p>`
+          : `<p class="note-s" style="margin-bottom:10px">הבקשה מגיעה למנהלי המערכת. הם יאפסו את הסיסמה, ובכניסה הבאה תבחר/י סיסמה חדשה.</p>
+             <form class="opts" data-form="pwReq"><label class="f">סיבה (לא חובה)<input id="pwReqNote" maxlength="120" placeholder="לדוגמה: שכחתי, או שמישהו אחר ראה אותה"></label><div><button class="btn ghost" type="submit">שליחת בקשה להחלפת סיסמה</button></div></form>`}
+      </section>
+    </div>
+    <div class="stack-y">
+      <section class="card"><h2>הקבוצות שלי</h2>${g.length ? g.map(x => `<div class="li"><span class="ibtn sm" style="border:0;background:var(--acc-soft);color:var(--acc)">${ico(x.leader === user.id ? 'crown' : 'layers')}</span><div class="t"><b>${esc(x.name)}</b><span>${x.leader === user.id ? 'ראש/ת הקבוצה' : 'חבר/ה'} · ${x.members.length} חברים</span></div></div>`).join('') : '<p class="empty">את/ה לא משובץ/ת בקבוצה.</p>'}</section>
+      <section class="card"><h2>מה מותר לי במערכת</h2>${mine.length ? `<ul class="rules">${mine.map(l => `<li class="ok">${esc(l)}</li>`).join('')}</ul>` : '<p class="empty">צפייה, הצבעה ומשימות אישיות.</p>'}</section>
+      <section class="card"><h2>הפעילות האחרונה שלי</h2>${DB.log.filter(l => l.by === user.id).slice(0,5).map(l => `<div class="li"><div class="t"><b style="font-weight:400">${esc(l.act)}</b><span>${esc(dmt(l.at))}</span></div></div>`).join('') || '<p class="empty">אין עדיין.</p>'}</section>
+      <button class="btn danger mobile-only" data-act="logout">${ico('logout','flip')}התנתקות</button>
+    </div>
+  </div>`;
+}
+Object.assign(ACT, {
+  pickColor: async b => { try { await act('me.color', { color:b.dataset.c || null }); rerender(); } catch {} },
+  rmPhoto: async () => { try { await act('me.photo', { photo:null }); rerender(); } catch {} },
+  myPhoto: async b => { let photo; try { photo = await readPhoto(b.files[0], 512); } catch { return toast('צריך לבחור קובץ תמונה'); } try { await act('me.photo', { photo }); rerender(); toast('התמונה עודכנה'); } catch {} },
+  logoutAll: () => confirmBox('ניתוק מכל המכשירים', 'תנותק/י מכל המכשירים, גם מזה, ותצטרך/י להתחבר מחדש.', async () => { try { await act('me.logoutAll'); } catch {} keepToken(null); user = null; DB = EMPTY(); location.hash = 'login'; }, 'ניתוק', false),
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form="pwReq"]'); if (!f) return;
+  e.preventDefault();
+  try { await act('me.pwreq', { note:$('#pwReqNote').value.trim() }); rerender(); toast('הבקשה נשלחה למנהלי המערכת'); } catch {}
+});
+
+/* ===================== administration: groups ===================== */
+const GROUP_RULES = [
+  ['memberTasks','חברי הקבוצה יכולים להוסיף משימות לקבוצה'],
+  ['leaderVotes','ראש/ת הקבוצה יכול/ה לפתוח הצבעה לקבוצה'],
+  ['leaderEvents','ראש/ת הקבוצה יכול/ה להציע אירועים לאתר'],
+];
+function groups() {
+  const mg = can(user,'groups.manage');
+  if (mg) $('#pacts').innerHTML = `<button class="btn" data-act="editGroup">${ico('plus')}קבוצה חדשה</button>`;
+  return `<p class="note-s" style="margin-bottom:14px">קבוצות הן ועדות עבודה. לכל קבוצה יש ראש/ת קבוצה, והכללים שלה קובעים מה מותר לחברים ולראש/ת הקבוצה. מה שמותר לכל ראשי הקבוצות יחד נקבע ב״תפקידים והרשאות״.</p>
+  <div class="grid2">${DB.groups.map(g => { const L = P(g.leader); return `<section class="card">
+    <h2>${esc(g.name)} ${mg ? `<span class="rowacts"><button class="ibtn sm" data-act="editGroup" data-id="${g.id}" aria-label="עריכת הקבוצה">${ico('edit')}</button><button class="ibtn sm danger" data-act="delGroup" data-id="${g.id}" aria-label="מחיקת הקבוצה">${ico('trash')}</button></span>` : ''}</h2>
+    <p class="note-s">${esc(g.desc || '')}</p>
+    <div class="li">${av(L)}<div class="t">${nm(L)}<span>${ico('crown')} ראש/ת הקבוצה</span></div></div>
+    ${g.members.filter(id => id !== g.leader).map(id => { const p = P(id); return p ? `<div class="li">${av(p)}<div class="t">${nm(p)}<span>${esc(p.cls || '')}</span></div>${mg ? `<button class="btn sm ghost" data-act="setLeader" data-g="${g.id}" data-id="${p.id}">מינוי לראש/ת</button>` : ''}</div>` : ''; }).join('')}
+    <ul class="rules" style="margin-top:12px">${GROUP_RULES.map(([k, l]) => `<li class="${g.rules[k] ? 'ok' : ''}">${l}${g.rules[k] ? '' : ' <span class="pill n">כבוי</span>'}</li>`).join('')}</ul>
+  </section>`; }).join('')}</div>`;
+}
+Object.assign(ACT, {
+  setLeader: async b => { try { await act('group.leader', { id:b.dataset.g, uid:b.dataset.id }); rerender(); } catch {} },
+  delGroup: b => { const g = DB.groups.find(x => x.id === b.dataset.id); confirmBox('מחיקת קבוצה', `הקבוצה "${esc(g.name)}" תימחק. המשימות שלה יעברו ל״כללי״.`, async () => { try { await act('group.delete', { id:g.id }); rerender(); } catch { return false; } }, 'מחיקה'); },
+  editGroup: b => {
+    const g = DB.groups.find(x => x.id === b.dataset.id) || { name:'', desc:'', leader:'', members:[], rules:{ memberTasks:true, leaderVotes:true, leaderEvents:false } };
+    openDialog(g.id ? 'עריכת קבוצה' : 'קבוצה חדשה', `
+      <label class="f">שם הקבוצה<input id="grName" value="${esc(g.name)}" required maxlength="40"></label>
+      <label class="f">על מה הקבוצה אחראית<input id="grDesc" value="${esc(g.desc)}" maxlength="90"></label>
+      <label class="f">ראש/ת הקבוצה<select id="grLeader">${peopleOpts(g.leader, students())}</select></label>
+      <fieldset style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:4px;max-height:30vh;overflow-y:auto"><legend class="note-s">חברי הקבוצה</legend>
+        ${students().map(p => `<label class="check"><input type="checkbox" class="grMem" value="${p.id}" ${g.members.includes(p.id) ? 'checked' : ''}> ${esc(p.name)} <span class="mute">· ${esc(p.cls || '')}</span></label>`).join('')}</fieldset>
+      <div style="display:grid;gap:4px">${GROUP_RULES.map(([k, l]) => `<label class="check"><input type="checkbox" id="gr-${k}" ${g.rules[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>`,
+    async () => { const name = $('#grName').value.trim(); if (!name) return false;
+      try { await act('group.save', { id:g.id, name, desc:$('#grDesc').value.trim(), leader:$('#grLeader').value, members:[...new Set([$('#grLeader').value, ...[...document.querySelectorAll('.grMem:checked')].map(x => x.value)])],
+        rules:Object.fromEntries(GROUP_RULES.map(([k]) => [k, $('#gr-' + k).checked])) }); rerender(); toast('הקבוצה נשמרה'); } catch { return false; } });
+  },
+});
+
+/* ===================== administration: elections ===================== */
+// Council rules (from Daniel):
+// 1. Every year, grades י–יב elect one class representative per class. Up to 2 more students per class may be activists (פעילים), who are not representatives.
+// 2. Only class representatives vote in the secretariat elections (יו״ר, סגן/ית, דובר/ת ...).
+// 3. A member can run for the secretariat only from their second year in the council (e.g. in י׳ if they were in the council in ט׳).
+let elTab = 'sec';
+function elections() {
+  const run = can(user,'elections.run');
+  return `<div class="tabs2"><button data-act="elTab" data-t="sec" class="${elTab === 'sec' ? 'on' : ''}">בחירות למזכירות</button><button data-act="elTab" data-t="classes" class="${elTab === 'classes' ? 'on' : ''}">נציגי כיתות ${esc(CONFIG.schoolYearName)}</button><button data-act="elTab" data-t="rules" class="${elTab === 'rules' ? 'on' : ''}">הכללים</button></div>
+    ${elTab === 'sec' ? secElection(run) : elTab === 'classes' ? classReps(run) : electionRules()}`;
+}
+function electionRules() {
+  return `<section class="card"><h2>איך הבחירות במועצה עובדות</h2><ol class="agenda" style="gap:10px">
+    <li><b>נציגי כיתות.</b> בכל שנה, בכיתות י׳ עד י״ב, כל כיתה בוחרת נציג/ה אחד/ת. הנציג/ה הוא/היא מי שנבחר/ה על ידי תלמידי הכיתה.</li>
+    <li><b>פעילים.</b> בכל כיתה יכולים להיות עד שני פעילים נוספים במועצה. הם משתתפים בעבודה אבל אינם נציגי הכיתה.</li>
+    <li><b>מי מצביע למזכירות.</b> רק נציגי כיתות מצביעים בבחירות לבעלי התפקידים (יו״ר, סגן/ית, דובר/ת וכו׳).</li>
+    <li><b>מי מתמודד למזכירות.</b> אפשר להתמודד רק מהשנה השנייה במועצה. למשל: מי שהיה במועצה בכיתה ט׳ יכול להתמודד בכיתה י׳.</li>
+    <li><b>המנחה.</b> מנחה המועצה הוא איש/אשת צוות מטעם בית הספר, לא תפקיד שנבחר בבחירות.</li></ol>
+    <p class="note-s" style="margin-top:12px">המבנה של בעלי התפקידים מבוסס על הנחיות משרד החינוך ומועצת התלמידים והנוער הארצית. כל מועצה רשאית להוסיף תפקידים לפי הצורך, ואת זה עושים ב״תפקידים והרשאות״.</p></section>`;
+}
+function classReps(run) {
+  const classes = SAMPLE_CLASSES.filter(c => ELECTION_GRADES.includes(c.grade));
+  const rows = classes.map(c => { const inC = DB.people.filter(p => p.cls === c.name); return { c, rep:inC.find(p => p.status === 'rep'), act:inC.filter(p => p.status === 'active') }; });
+  const filled = rows.filter(r => r.rep).length;
+  return `<p class="flag info">נבחרו נציגים ב־${filled} מתוך ${classes.length} הכיתות בשכבות י׳–י״ב. ${run ? 'עדכון מעמד של חבר/ה (נציג/ה או פעיל/ה) נעשה ב״משתמשים וכניסה״, והמערכת לא תאפשר יותר מנציג/ה אחד/ת ושני פעילים בכיתה.' : ''}</p>
+  <section class="card" style="padding:6px 8px"><table class="tbl stack"><thead><tr><th>כיתה</th><th>נציג/ת הכיתה</th><th>פעילים (עד 2)</th></tr></thead><tbody>
+  ${rows.map(({ c, rep, act }) => `<tr><td><b>${esc(c.name)}</b></td><td>${rep ? `<span class="who">${av(rep)}${nm(rep)}</span>` : '<span class="mute">טרם נבחר/ה</span>'}</td>
+    <td>${act.length ? act.map(p => `<span class="who" style="display:inline-flex;margin-inline-end:12px">${av(p)}${nm(p)}</span>`).join('') : '<span class="mute">—</span>'}</td></tr>`).join('')}
+  </tbody></table></section>`;
+}
+function secElection(run) {
+  const el = DB.election, my = el.myBallot || {};
+  const voters = DB.people.filter(canVoteSec), voted = el.voted || 0;
+  const phaseL = { nominations:'הגשת מועמדות', voting:'הצבעה', closed:'הסתיימו' }[el.phase];
+  const tally = role => el.tally?.[role] || {};
+  const admin = run ? `<div class="rowacts" style="justify-content:flex-start;margin-top:12px">
+      ${el.phase === 'nominations' ? `<button class="btn" data-act="elPhase" data-p="voting">פתיחת ההצבעה</button>` : ''}
+      ${el.phase === 'voting' ? `<button class="btn" data-act="elPhase" data-p="closed">סגירת ההצבעה והצגת התוצאות</button>` : ''}
+      ${el.phase === 'closed' ? `<button class="btn" data-act="elApply">עדכון התפקידים לפי התוצאות</button><button class="btn ghost" data-act="elNew">בחירות חדשות</button>` : ''}
+      <button class="btn ghost" data-act="elEdit">עריכת פרטי הבחירות</button></div>` : '';
+  const me = canRunForSec(user), why = runReason(user), hasVoted = !!el.myBallot;
+  return `<section class="card"><h2>${esc(el.title)} <span class="pill ${el.phase === 'voting' ? 'acc' : el.phase === 'closed' ? 'n' : 'warn'}">${phaseL}</span></h2>
+    <div class="vmeta"><span>${ico('clock')}${el.phase === 'closed' ? 'הסתיימו' : 'נסגרות ' + esc(rel(el.closes)) + ' (' + esc(dm(el.closes)) + ')'}</span><span>${ico('users')}${voted} מתוך ${voters.length} נציגים הצביעו</span></div>
+    <p class="note-s" style="margin-top:8px">${el.phase === 'nominations' ? (me ? 'את/ה יכול/ה להגיש מועמדות לתפקיד אחד או יותר.' : `לא ניתן להגיש מועמדות: ${esc(why)}.`) : el.phase === 'voting' ? (canVoteSec(user) ? (hasVoted ? 'ההצבעה שלך נקלטה. התוצאות יוצגו כשההצבעה תיסגר.' : 'כנציג/ת כיתה, בחר/י מועמד/ת אחד/ת לכל תפקיד.') : 'רק נציגי כיתות מצביעים בבחירות למזכירות. אפשר לעקוב אחרי המועמדים.') : 'אלה התוצאות. ההצבעה הייתה חשאית: רואים רק כמה קולות קיבל כל מועמד/ת.'}</p>
+    ${admin}</section>
+  <div class="grid2" style="margin-top:16px">${Object.entries(el.roles).map(([role, cands]) => { const t = tally(role), max = Math.max(0, ...Object.values(t)), tot = Object.values(t).reduce((a,b) => a+b, 0); return `<section class="card">
+    <h2>${esc(role)}<span class="note-s">${cands.length} מועמדים</span></h2>
+    ${cands.length ? cands.map(id => { const p = P(id); if (!p) return ''; const n = t[id] || 0;
+      return `<div class="li">${av(p)}<div class="t">${nm(p)}<span>${esc(p.cls || '')} · שנה ${yearsIn(p) || '—'} במועצה</span>
+        ${el.phase === 'closed' ? `<div class="bar" style="margin-top:6px"><i style="width:${tot ? n / tot * 100 : 0}%;${n === max && n ? 'background:var(--acc)' : ''}"></i></div>` : ''}</div>
+        ${el.phase === 'closed' ? `<b>${n}</b>` : el.phase === 'voting' && canVoteSec(user) && !hasVoted ? `<input type="radio" name="b-${esc(role)}" value="${p.id}" form="ballot" style="width:22px;height:22px;accent-color:var(--acc)" aria-label="${esc(p.name)}">` : ''}
+        ${el.phase === 'nominations' && (id === user.id || run) ? `<button class="btn sm ghost" data-act="withdraw" data-role="${esc(role)}" data-id="${p.id}">הסרה</button>` : ''}</div>`; }).join('') : '<p class="empty">אין מועמדים עדיין.</p>'}
+    ${el.phase === 'nominations' && me && !cands.includes(user.id) ? `<button class="btn sm ghost" style="margin-top:8px" data-act="nominate" data-role="${esc(role)}">הגשת מועמדות</button>` : ''}
+  </section>`; }).join('')}</div>
+  ${el.phase === 'voting' && canVoteSec(user) && !hasVoted ? `<form id="ballot" data-form="ballot" style="margin-top:16px"><button class="btn" type="submit">שליחת הפתק</button> <span class="note-s">אפשר להצביע פעם אחת. אפשר לדלג על תפקיד.</span></form>` : ''}`;
+}
+const doAct = (a, p) => async () => { try { await act(a, p); rerender(); } catch { return false; } };
+Object.assign(ACT, {
+  elTab: b => { elTab = b.dataset.t; content.innerHTML = elections(); },
+  nominate: async b => { if (!canRunForSec(user)) return toast(runReason(user)); try { await act('el.nominate', { role:b.dataset.role }); rerender(); toast('המועמדות נרשמה'); } catch {} },
+  withdraw: async b => { try { await act('el.withdraw', { role:b.dataset.role, uid:b.dataset.id }); rerender(); } catch {} },
+  elPhase: b => confirmBox(b.dataset.p === 'voting' ? 'פתיחת ההצבעה' : 'סגירת ההצבעה', b.dataset.p === 'voting' ? 'אחרי הפתיחה כבר אי אפשר להגיש מועמדות. נציגי הכיתות יקבלו התראה בסקירה.' : 'אחרי הסגירה התוצאות יוצגו לכל חברי המועצה.', doAct('el.phase', { phase:b.dataset.p }), 'אישור', false),
+  elApply: () => confirmBox('עדכון התפקידים', 'מי שקיבל/ה הכי הרבה קולות בכל תפקיד יקבל/תקבל אותו. בתיקו לא משתנה דבר.', doAct('el.apply'), 'עדכון', false),
+  elNew: () => confirmBox('בחירות חדשות', 'הבחירות הנוכחיות יוחלפו בבחירות חדשות בשלב הגשת מועמדות.', doAct('el.new'), 'יצירה', false),
+  elEdit: () => { const el = DB.election; openDialog('פרטי הבחירות', `<label class="f">כותרת<input id="elTitle" value="${esc(el.title)}" maxlength="70"></label>
+      <label class="f">תאריך סגירה<input type="date" id="elClose" value="${esc(el.closes)}"></label>
+      <fieldset style="border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:4px"><legend class="note-s">תפקידים בבחירות</legend>${DB.secRoles.map(r => `<label class="check"><input type="checkbox" class="elRole" value="${esc(r)}" ${r in el.roles ? 'checked' : ''}> ${esc(r)}</label>`).join('')}</fieldset>`,
+    async () => { try { await act('el.edit', { title:$('#elTitle').value.trim(), closes:$('#elClose').value, roles:[...document.querySelectorAll('.elRole:checked')].map(x => x.value) }); rerender(); } catch { return false; } }); },
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form="ballot"]'); if (!f) return;
+  e.preventDefault();
+  const ballot = {}; Object.keys(DB.election.roles).forEach(role => { const c = document.querySelector(`input[name="b-${CSS.escape(role)}"]:checked`); if (c) ballot[role] = c.value; });
+  if (!Object.keys(ballot).length) return toast('צריך לבחור לפחות מועמד/ת אחד/ת');
+  try { await act('el.ballot', { ballot }); rerender(); toast('הפתק נקלט'); } catch {}
+});
+
+/* ===================== management: users & login ===================== */
+let userQ = '';
+const accState = p => p.locked ? '<span class="pill bad">נעול</span>' : !p.activated ? '<span class="pill n">לא הופעל</span>' : p.mustChange ? '<span class="pill warn">ממתין לכניסה ראשונה</span>' : '<span class="pill ok">פעיל</span>';
+const YEARS = [2022, 2023, 2024, 2025, 2026];
+const yearName = y => ({ 2022:'תשפ״ג', 2023:'תשפ״ד', 2024:'תשפ״ה', 2025:'תשפ״ו', 2026:'תשפ״ז' })[y] || y;
+
+// Council rules, checked here for a quick answer and again on the server
+function checkPerson(d, id) {
+  const others = DB.people.filter(p => p.id !== id && p.cls && p.cls === d.cls);
+  if (d.status === 'rep' && !d.cls) return 'לנציג/ה חייבת להיות כיתה.';
+  if (d.status === 'rep' && others.filter(p => p.status === 'rep').length >= MAX_REPS) return `בכיתה ${d.cls} כבר יש ${MAX_REPS} נציגים.`;
+  if (d.role && DB.secRoles.includes(d.role) && DB.people.some(p => p.id !== id && p.role === d.role)) return `התפקיד "${d.role}" כבר מאויש.`;
+  if (DB.people.some(p => p.id !== id && p.name === d.name && p.cls === d.cls)) return 'כבר קיים/ת חבר/ה עם אותו שם באותה כיתה.';
+  return '';
+}
+function users() {
+  const waiting = DB.people.filter(p => !p.activated);
+  $('#pacts').innerHTML = `<button class="btn" data-act="editUser">${ico('plus')}הוספת חבר/ה</button><button class="btn ghost" data-act="importUsers">${ico('upload')}ייבוא רשימה</button>
+    ${waiting.length ? `<button class="btn ghost" data-act="activateAll">${ico('key')}סיסמאות ראשונות ל־${waiting.length} חברים</button>` : ''}
+    <input type="search" placeholder="חיפוש לפי שם או מספר" value="${esc(userQ)}" data-change="userQ" style="width:auto;flex:1;min-width:180px;max-width:280px">`;
+  const reqs = DB.requests.filter(r => r.status === 'open');
+  const list = DB.people.filter(p => !userQ || p.name.includes(userQ) || p.id.toLowerCase().includes(userQ.toLowerCase()));
+  return `${waiting.length ? `<p class="flag info">${waiting.length} חברים עוד לא קיבלו סיסמה ראשונה ולא יכולים להיכנס. הכפתור "סיסמאות ראשונות" יוצר לכולם סיסמה זמנית ומציג אותן פעם אחת, כדי שתעביר/י לכל אחד/ת באופן אישי.</p>` : ''}
+  ${reqs.length ? `<section class="card" style="margin-bottom:16px"><h2>בקשות להחלפת סיסמה</h2>${reqs.map(r => { const p = P(r.uid); return p ? `<div class="li">${av(p)}<div class="t">${nm(p)}<span>${esc(dmt(r.at))}${r.note ? ' · ' + esc(r.note) : ''}</span></div><span class="rowacts"><button class="btn sm" data-act="resetPw" data-id="${p.id}">איפוס וסיסמה זמנית</button><button class="btn sm ghost" data-act="rejectReq" data-id="${esc(r.id)}">דחייה</button></span></div>` : ''; }).join('')}</section>` : ''}
+  <section class="card" style="padding:6px 8px"><div class="scroll"><table class="tbl stack utbl"><thead><tr><th>חבר/ה</th><th>כיתה ומעמד</th><th>הרשאה</th><th>חשבון</th><th>כניסה אחרונה</th><th></th></tr></thead><tbody>
+  ${list.map(p => `<tr><td><span class="who">${av(p)}<span>${nm(p)}<span class="idt">${esc(p.id)}</span>${p.role ? `<span class="note-s" style="display:block">${esc(p.role)}</span>` : ''}</span></span></td>
+    <td>${esc(p.cls || '—')}${p.status ? `<br><span class="note-s">${STATUS[p.status]}</span>` : ''}</td><td>${esc(sysLabel(p))}${p.ai ? '<br><span class="note-s">גישה ל־AI</span>' : ''}</td><td>${accState(p)}</td><td class="mute" style="white-space:nowrap">${esc(dmt(p.lastLogin))}</td>
+    <td><span class="rowacts" style="flex-wrap:nowrap">
+      <button class="ibtn sm" data-act="editUser" data-id="${p.id}" aria-label="עריכה" title="עריכה">${ico('edit')}</button>
+      <button class="ibtn sm" data-act="resetPw" data-id="${p.id}" aria-label="${p.activated ? 'איפוס סיסמה' : 'סיסמה ראשונה'}" title="${p.activated ? 'איפוס סיסמה' : 'סיסמה ראשונה'}">${ico('key')}</button>
+      <button class="ibtn sm" data-act="toggleLock" data-id="${p.id}" aria-label="${p.locked ? 'שחרור נעילה' : 'נעילת החשבון'}" title="${p.locked ? 'שחרור נעילה' : 'נעילת החשבון'}">${ico(p.locked ? 'check' : 'lock')}</button>
+      <button class="ibtn sm" data-act="kickUser" data-id="${p.id}" aria-label="ניתוק מכל המכשירים" title="ניתוק מכל המכשירים">${ico('logout','flip')}</button>
+      ${p.id !== user.id ? `<button class="ibtn sm danger" data-act="delUser" data-id="${p.id}" aria-label="מחיקה" title="מחיקה">${ico('trash')}</button>` : ''}
+    </span></td></tr>`).join('')}
+  </tbody></table></div></section>
+  <p class="note-s" style="margin-top:10px">כל פעולה כאן נרשמת ב״אבטחה ויומן״. הסיסמאות נשמרות בשרת מוצפנות. סיסמאות זמניות מוצגות פעם אחת בלבד, ובכניסה הראשונה חובה להחליף אותן.</p>`;
+}
+const credList = r => (r.creds || []).map(c => [c, c.pw]);
+const credsBox = list => `<div class="creds">${list.map(([p, pw]) => `<div><span>${esc(p.name)} · <span class="idt">${esc(p.id)}</span></span><code>${esc(pw)}</code></div>`).join('')}</div>
+  <p class="note-s">מעבירים לכל אחד/ת את הפרטים שלו/ה באופן אישי, לא בקבוצה. אחרי שהחלון ייסגר אי אפשר לראות את הסיסמאות שוב.</p>`;
+const credsText = list => list.map(([p, pw]) => `${p.name} | ${p.id} | ${pw}`).join('\n');
+function showCreds(title, list) {
+  openDialog(title, credsBox(list) + `<button type="button" class="btn ghost" data-act="copyCreds">${ico('copy')}העתקת הפרטים</button>`, null, { ok:'סיום', noCancel:true });
+  ACT.copyCreds = () => copy(credsText(list), 'הפרטים הועתקו');
+}
+Object.assign(ACT, {
+  userQ: b => { userQ = b.value.trim(); content.innerHTML = users(); },
+  editUser: b => {
+    const p = P(b.dataset.id), isNew = !p, d = p || { name:'', cls:null, status:'active', role:null, joined:CONFIG.schoolYear, sys:'member', ai:false };
+    const roles = [...DB.secRoles, ...STAFF_ROLES];
+    openDialog(isNew ? 'הוספת חבר/ה' : 'עריכת ' + esc(d.name), `
+      <label class="f">שם מלא<input id="uName" value="${esc(d.name)}" required maxlength="40"></label>
+      <div class="frow"><label class="f">כיתה<select id="uCls"><option value="">ללא</option>${SAMPLE_CLASSES.map(c => `<option ${c.name === d.cls ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="f">מעמד במועצה<select id="uStatus"><option value="">לא הוגדר</option>${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${d.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+      <div class="frow"><label class="f">תפקיד<select id="uRole"><option value="">ללא תפקיד</option>${roles.map(r => `<option ${r === d.role ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+      <label class="f">שנה ראשונה במועצה<select id="uJoined"><option value="">לא ידוע</option>${YEARS.map(y => `<option value="${y}" ${y === d.joined ? 'selected' : ''}>${yearName(y)}</option>`).join('')}</select></label></div>
+      <div class="frow"><label class="f">הרשאת מערכת<select id="uSys"><option value="member">חבר/ה (לפי תפקיד וקבוצה)</option><option value="admin" ${d.sys === 'admin' ? 'selected' : ''}>מנהל/ת מערכת</option></select></label>
+      <label class="check" style="align-self:end;min-height:44px"><input type="checkbox" id="uAi" ${d.ai ? 'checked' : ''}> גישה לעוזר ה־AI</label></div>
+      ${isNew ? '<p class="note-s">סיסמה זמנית תיווצר בשמירה ותוצג פעם אחת.</p>' : ''}
+      <p class="err" id="uErr" hidden></p>`,
+    async () => {
+      const data = { id:p?.id, name:$('#uName').value.trim().replace(/\s+/g,' '), cls:$('#uCls').value || null, status:$('#uStatus').value || null, role:$('#uRole').value || null,
+        joined:+$('#uJoined').value || null, sys:$('#uSys').value, ai:$('#uAi').checked };
+      const err = !data.name ? 'צריך שם.' : checkPerson(data, p?.id);
+      if (err) { $('#uErr').textContent = err; $('#uErr').hidden = false; return false; }
+      try { const r = await act('user.save', data); rerender(); if (r.creds) showCreds('פרטי הכניסה הראשונה', credList(r)); else toast('נשמר'); }
+      catch (x) { $('#uErr').textContent = x.message; $('#uErr').hidden = false; return false; }
+    }, { ok: isNew ? 'יצירה' : 'שמירה' });
+  },
+  resetPw: b => { const p = P(b.dataset.id); confirmBox(p.activated ? 'איפוס סיסמה' : 'סיסמה ראשונה', `ל${esc(p.name)} תיווצר סיסמה זמנית${p.activated ? ' חדשה, והוא/היא ינותק/תנותק מכל המכשירים' : ''}. בכניסה הבאה יהיה חובה לבחור סיסמה אישית.`, async () => {
+    try { const r = await act('user.reset', { id:p.id }); if (p.id === user.id) { keepToken(null); user = null; location.hash = 'login'; } else { rerender(); showCreds('סיסמה זמנית', credList(r)); } } catch { return false; } }, 'יצירת סיסמה', false); },
+  activateAll: () => confirmBox('סיסמאות ראשונות', `לכל ${DB.people.filter(p => !p.activated).length} החברים שעוד לא הופעלו תיווצר סיסמה זמנית. הרשימה תוצג פעם אחת בלבד, אז כדאי להעתיק אותה למקום בטוח לפני שסוגרים.`, async () => {
+    try { const r = await act('user.activateAll'); rerender(); showCreds(`${r.creds.length} סיסמאות ראשונות`, credList(r)); } catch { return false; } }, 'יצירה', false),
+  rejectReq: async b => { try { await act('req.close', { id:b.dataset.id }); rerender(); } catch {} },
+  toggleLock: async b => { const p = P(b.dataset.id); try { await act('user.lock', { id:p.id, locked:!p.locked }); rerender(); toast(p.locked ? 'הנעילה שוחררה' : 'החשבון ננעל'); } catch {} },
+  kickUser: b => { const p = P(b.dataset.id); confirmBox('ניתוק מכל המכשירים', `${esc(p.name)} ינותק/תנותק מכל המכשירים ויצטרך/תצטרך להתחבר מחדש.`, async () => {
+    try { await act('user.kick', { id:p.id }); if (p.id === user.id) { keepToken(null); user = null; location.hash = 'login'; } else toast(`${p.name} נותק/ה`); } catch { return false; } }, 'ניתוק', false); },
+  delUser: b => { const p = P(b.dataset.id);
+    openDialog('מחיקת חבר/ה', `<p>${esc(p.name)} (${esc(p.id)}) יימחק/תימחק מהמערכת, יוסר/תוסר מהקבוצות, מהבחירות ומהנוכחות. אי אפשר לבטל את זה.</p><label class="f">כדי לאשר, הקלד/י את השם המלא<input id="delConfirm" autocomplete="off"></label>`,
+    async () => { try { await act('user.delete', { id:p.id, confirm:$('#delConfirm').value.trim() }); rerender(); toast('נמחק/ה'); } catch { return false; } }, { ok:'מחיקה', danger:true }); },
+  importUsers: () => openDialog('ייבוא רשימת חברים', `
+    <p class="note-s">שורה לכל חבר/ה: <b>שם מלא, כיתה, מעמד</b>. מעמד: נציג/ה או פעיל/ה. כיתה כמו בשחף, למשל י״א 2. החשבונות נוצרים בלי סיסמה, ואחר כך יוצרים סיסמאות ראשונות לכולם בבת אחת.</p>
+    <textarea id="impText" style="min-height:160px" placeholder="ישראל ישראלי, י״א 2, נציג&#10;שרה כהן, י״א 2, פעילה"></textarea>
+    <div id="impPrev"></div>`, async () => {
+      const rows = parseImport($('#impText').value).filter(r => !r.err);
+      if (!rows.length) { toast('אין שורות תקינות לייבוא'); return false; }
+      try { const r = await act('user.import', { rows:rows.map(({ name, cls, status }) => ({ name, cls, status })) }); rerender(); toast(`נוספו ${r.added} חברים`); } catch { return false; }
+    }, { ok:'ייבוא' }),
+});
+function parseImport(text) {
+  const seen = [];
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [name = '', clsRaw = '', st = ''] = l.split(/[,\t]/).map(s => s.trim());
+    const key = s => s.replace(/['"׳״\s-]/g, '');
+    const cls = SAMPLE_CLASSES.find(c => key(c.name) === key(clsRaw))?.name || null;
+    const status = /נציג/.test(st) ? 'rep' : /פעיל/.test(st) ? 'active' : null;
+    const d = { name, cls, status };
+    let err = !name ? 'חסר שם' : !cls ? `הכיתה "${clsRaw}" לא נמצאה` : !status ? 'מעמד לא ברור' : checkPerson(d, null);
+    if (!err && status === 'rep' && seen.filter(s => s.cls === cls && s.status === 'rep').length + DB.people.filter(p => p.cls === cls && p.status === 'rep').length >= MAX_REPS) err = `יותר מ־${MAX_REPS} נציגים בכיתה`;
+    if (!err) seen.push(d);
+    return { ...d, line:l, err };
+  });
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'impText') return;
+  const rows = parseImport(e.target.value);
+  $('#impPrev').innerHTML = rows.length ? `<div class="creds">${rows.map(r => `<div><span>${esc(r.name || r.line)}${r.cls ? ' · ' + esc(r.cls) : ''}</span><span class="${r.err ? 'late' : 'mute'}">${r.err ? esc(r.err) : STATUS[r.status]}</span></div>`).join('')}</div>` : '';
+});
+
+/* ===================== management: roles & permissions ===================== */
+function perms() {
+  const holders = r => DB.people.filter(p => p.role === r);
+  return `<section class="card"><h2>מה כל דרג רשאי לעשות</h2>
+    <p class="note-s" style="margin-bottom:10px">ההרשאות מצטברות: חבר/ת מזכירות שהוא/היא גם ראש/ת קבוצה מקבל/ת את שתי העמודות. למנהלי מערכת מותר הכול.</p>
+    <div class="scroll"><table class="tbl perm"><thead><tr><th>הרשאה</th><th>מנהל/ת</th>${PERM_COLS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${PERMS.map(([k, l]) => `<tr><td>${esc(l)}</td><td><input type="checkbox" checked disabled aria-label="מנהל/ת: ${esc(l)}"></td>${PERM_COLS.map(([c, cl]) => `<td><input type="checkbox" data-change="setPerm" data-c="${c}" data-k="${k}" ${DB.perms[c].includes(k) ? 'checked' : ''} ${k === 'users.manage' ? 'disabled' : ''} aria-label="${cl}: ${esc(l)}"></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <p class="note-s" style="margin-top:10px">ניהול משתמשים וסיסמאות שמור למנהלי מערכת בלבד. גישה לעוזר ה־AI דורשת גם הרשאה כאן וגם גישה אישית בכרטיס של החבר/ה.</p></section>
+  <section class="card"><h2>תפקידי המזכירות</h2>
+    <p class="note-s" style="margin-bottom:10px">לפי הנחיות משרד החינוך: יו״ר, סגן/ית, מזכיר/ה, דובר/ת ומבקר/ת. אפשר להוסיף תפקידים לפי צורכי המועצה. מי שמחזיק/ה תפקיד כאן נחשב/ת חבר/ת מזכירות.</p>
+    ${DB.secRoles.map(r => { const h = holders(r); return `<div class="li"><div class="t"><b>${esc(r)}</b><span>${h.length ? h.map(p => esc(p.name)).join(', ') : 'לא מאויש'}</span></div>${h.length ? '' : `<button class="ibtn sm danger" data-act="delRole" data-r="${esc(r)}" aria-label="הסרת התפקיד">${ico('trash')}</button>`}</div>`; }).join('')}
+    <form data-form="addRole" style="display:flex;gap:8px;margin-top:12px"><input id="newRole" placeholder="תפקיד חדש, למשל: יו״ר ועדת אירועים" maxlength="40"><button class="btn ghost" type="submit">הוספה</button></form>
+    <p class="note-s" style="margin-top:12px">צוות מלווה (${STAFF_ROLES.join(', ')}) אינו חלק מהמזכירות ואינו נבחר בבחירות.</p></section>`;
+}
+Object.assign(ACT, {
+  setPerm: async b => { try { await act('settings.perm', { col:b.dataset.c, key:b.dataset.k, on:b.checked }); renderShell(); toast('ההרשאות עודכנו'); } catch { b.checked = !b.checked; } },
+  delRole: async b => { try { await act('settings.role', { role:b.dataset.r, remove:true }); rerender(); } catch {} },
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form="addRole"]'); if (!f) return;
+  e.preventDefault(); const r = $('#newRole').value.trim(); if (!r || DB.secRoles.includes(r)) return;
+  try { await act('settings.role', { role:r }); rerender(); } catch {}
+});
+
+/* ===================== management: site content ===================== */
+const EV_CATS = ['ספורט','תרבות','קהילה','סביבה','לימודים','חגים','אחר'];
+function contentPage() {
+  DB.proposals ||= [];
+  const info = DB.site.info || {}, ideas = DB.ideas || [];
+  return `<section class="card" style="margin-bottom:16px"><h2>תיבת ההצעות <span class="note-s">${ideas.length ? ideas.length + ' הצעות' : ''}</span></h2>
+    ${ideas.map(i => `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-weight:400;white-space:pre-wrap">${esc(i.text)}</b><span>${esc(dmt(i.at))} · ${esc(i.topic || 'אחר')}${i.grade ? ' · שכבה ' + esc(i.grade) : ''} · ${i.name ? esc(i.name) : 'בלי שם'}</span></div><button class="ibtn sm danger" data-act="delIdea" data-id="${esc(i.id)}" aria-label="מחיקת ההצעה">${ico('trash')}</button></div>`).join('') || '<p class="empty">עוד לא נשלחו הצעות מהאתר.</p>'}</section>
+  ${DB.proposals.length ? `<section class="card"><h2>הצעות לאירועים מראשי קבוצות</h2>${DB.proposals.map(x => `<div class="li"><div class="t"><b>${esc(x.title)}</b><span>${esc(P(x.by)?.name || '')} · ${esc(wdShort(x.d))}, ${esc(dm(x.d))} · ${esc(x.t)} · ${esc(x.place)}</span></div><span class="rowacts"><button class="btn sm" data-act="approveProp" data-id="${x.id}">פרסום באתר</button><button class="btn sm ghost" data-act="rejectProp" data-id="${x.id}">דחייה</button></span></div>`).join('')}</section>` : ''}
+  <div class="grid2" style="${DB.proposals.length ? 'margin-top:16px' : ''}">
+  <section class="card"><h2>התמונה הראשית באתר</h2>
+    <div class="photo" style="aspect-ratio:16/9;${DB.site.hero ? `background:center/cover url('${DB.site.hero}');border:0` : ''}">${DB.site.hero ? '' : 'עדיין לא הועלתה תמונה'}</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><label class="btn ghost sm" style="cursor:pointer">${ico('upload')}העלאת תמונה<input type="file" accept="image/*" data-change="heroUp" hidden></label>${DB.site.hero ? '<button class="btn ghost sm" data-act="heroRm">הסרה</button>' : ''}</div>
+    <p class="note-s" style="margin-top:8px">כדאי תמונה רחבה ומוארת של בית הספר. מפרסמים רק תמונות שמותר לפרסם, ובלי תלמידים שלא נתנו הסכמה.</p></section>
+  <section class="card"><h2>גלריית תמונות</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px">${DB.site.photos.map((x, i) => `<figure style="margin:0;position:relative"><img src="${x.src}" alt="${esc(x.caption)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"><button class="ibtn sm danger" style="position:absolute;top:4px;inset-inline-end:4px" data-act="photoRm" data-i="${i}" aria-label="מחיקת התמונה">${ico('x')}</button></figure>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="phCap" placeholder="כיתוב לתמונה" maxlength="60" style="flex:1;min-width:140px"><label class="btn ghost sm" style="cursor:pointer">${ico('upload')}הוספה<input type="file" accept="image/*" data-change="photoUp" hidden></label></div></section>
+  </div>
+  <section class="card"><h2>פרטי קשר באתר</h2><form data-form="siteInfo" style="display:grid;gap:12px">
+    <label class="f">מתי האסיפות<input id="siMeet" value="${esc(info.meet || '')}" maxlength="80" placeholder="למשל: כל יום שלישי בהפסקה הגדולה"></label>
+    <div class="frow"><label class="f">איפה נפגשים<input id="siRoom" value="${esc(info.room || '')}" maxlength="60"></label>
+    <label class="f">מייל המועצה<input id="siEmail" type="email" dir="ltr" value="${esc(info.email || '')}" maxlength="80"></label></div>
+    <p class="note-s">שדה ריק לא יוצג באתר.</p><div><button class="btn" type="submit">שמירה</button></div></form></section>
+  <section class="card"><h2>אירועים באתר <button class="btn sm" data-act="editEvent">${ico('plus')}אירוע חדש</button></h2>
+    ${DB.events.slice().sort((a,b) => a.d.localeCompare(b.d)).map(e => `<div class="li"><div class="dbox" style="width:52px"><small>${esc(fmt(e.d,{month:'short'}))}</small><b style="font-size:19px">${D(e.d).getDate()}</b></div><div class="t"><b>${esc(e.title)}</b><span>${esc([e.cat, e.t, e.place, days(e.d) < 0 ? 'עבר' : ''].filter(Boolean).join(' · '))}</span></div><span class="rowacts"><button class="ibtn sm" data-act="editEvent" data-id="${e.id}" aria-label="עריכה">${ico('edit')}</button><button class="ibtn sm danger" data-act="delEvent" data-id="${e.id}" aria-label="מחיקה">${ico('trash')}</button></span></div>`).join('')}</section>
+  <section class="card"><h2>הודעות באתר <button class="btn sm" data-act="editNews">${ico('plus')}הודעה חדשה</button></h2>
+    ${DB.news.slice().sort((a,b) => b.d.localeCompare(a.d)).map(n => `<div class="li"><div class="t"><b>${esc(n.title)}</b><span>${esc(dm(n.d))} · ${esc(n.text.slice(0, 70))}${n.text.length > 70 ? '…' : ''}</span></div><span class="rowacts"><button class="ibtn sm" data-act="editNews" data-id="${n.id}" aria-label="עריכה">${ico('edit')}</button><button class="ibtn sm danger" data-act="delNews" data-id="${n.id}" aria-label="מחיקה">${ico('trash')}</button></span></div>`).join('')}</section>`;
+}
+const eventForm = e => `<label class="f">שם האירוע<input id="evTitle" value="${esc(e.title)}" required maxlength="60"></label>
+  <div class="frow"><label class="f">תאריך<input type="date" id="evD" value="${esc(e.d)}" required></label><label class="f">שעה<input type="time" id="evT" value="${esc(e.t)}" required></label></div>
+  <div class="frow"><label class="f">מקום<input id="evPlace" value="${esc(e.place)}" maxlength="40"></label><label class="f">קטגוריה<select id="evCat">${EV_CATS.map(c => `<option ${c === e.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+  <label class="f">תיאור קצר<textarea id="evText" maxlength="220">${esc(e.text)}</textarea></label>`;
+const readEvent = () => ({ title:$('#evTitle').value.trim(), d:$('#evD').value, t:$('#evT').value, place:$('#evPlace').value.trim(), cat:$('#evCat').value, text:$('#evText').value.trim() });
+const pubChanged = async () => { rerender(); renderPublic(); };
+Object.assign(ACT, {
+  heroUp: async b => { let photo; try { photo = await readPhoto(b.files[0], 1600); } catch { return toast('צריך לבחור קובץ תמונה'); } try { await act('site.hero', { photo }); pubChanged(); } catch {} },
+  heroRm: async () => { try { await act('site.hero', { photo:null }); pubChanged(); } catch {} },
+  photoUp: async b => { let src; try { src = await readPhoto(b.files[0], 1200); } catch { return toast('צריך לבחור קובץ תמונה'); } try { await act('site.photo', { src, caption:$('#phCap').value.trim() }); pubChanged(); } catch {} },
+  photoRm: async b => { try { await act('site.photo', { remove:+b.dataset.i }); pubChanged(); } catch {} },
+  editEvent: b => { const e = DB.events.find(x => x.id === b.dataset.id) || { title:'', d:todayIso, t:'10:00', place:'', cat:'אחר', text:'' };
+    openDialog(e.id ? 'עריכת אירוע' : 'אירוע חדש', eventForm(e), async () => { const d = readEvent(); if (!d.title || !d.d) return false;
+      try { await act('event.save', { id:e.id, ...d }); pubChanged(); toast('האירוע נשמר ומופיע באתר'); } catch { return false; } }); },
+  delEvent: b => { const e = DB.events.find(x => x.id === b.dataset.id); confirmBox('מחיקת אירוע', `"${esc(e.title)}" יוסר מהאתר.`, async () => { try { await act('event.delete', { id:e.id }); pubChanged(); } catch { return false; } }, 'מחיקה'); },
+  editNews: b => { const n = DB.news.find(x => x.id === b.dataset.id) || { title:'', d:todayIso, text:'' };
+    openDialog(n.id ? 'עריכת הודעה' : 'הודעה חדשה', `<label class="f">כותרת<input id="nwTitle" value="${esc(n.title)}" required maxlength="70"></label><label class="f">תאריך<input type="date" id="nwD" value="${esc(n.d)}"></label><label class="f">תוכן<textarea id="nwText" maxlength="400">${esc(n.text)}</textarea></label>`,
+    async () => { const title = $('#nwTitle').value.trim(); if (!title) return false;
+      try { await act('news.save', { id:n.id, title, d:$('#nwD').value, text:$('#nwText').value.trim() }); pubChanged(); toast('ההודעה נשמרה'); } catch { return false; } }); },
+  delNews: b => { const n = DB.news.find(x => x.id === b.dataset.id); confirmBox('מחיקת הודעה', `"${esc(n.title)}" תוסר מהאתר.`, async () => { try { await act('news.delete', { id:n.id }); pubChanged(); } catch { return false; } }, 'מחיקה'); },
+  proposeEvent: () => openDialog('הצעת אירוע לאתר', eventForm({ title:'', d:todayIso, t:'10:00', place:'', cat:'אחר', text:'' }) + '<p class="note-s">ההצעה תגיע למי שאחראי/ת על תוכן האתר לאישור.</p>',
+    async () => { const d = readEvent(); if (!d.title) return false; try { await act('event.propose', d); toast('ההצעה נשלחה לאישור'); } catch { return false; } }, { ok:'שליחה' }),
+  approveProp: async b => { try { await act('event.decide', { id:b.dataset.id, approve:true }); pubChanged(); } catch {} },
+  delIdea: b => confirmBox('מחיקת הצעה', 'ההצעה תימחק מתיבת ההצעות.', async () => { try { await act('idea.delete', { id:b.dataset.id }); rerender(); } catch { return false; } }, 'מחיקה'),
+  rejectProp: async b => { try { await act('event.decide', { id:b.dataset.id, approve:false }); rerender(); } catch {} },
+});
+
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form="siteInfo"]'); if (!f) return;
+  e.preventDefault();
+  try { await act('site.info', { meet:$('#siMeet').value, room:$('#siRoom').value, email:$('#siEmail').value }); pubChanged(); toast('נשמר ומופיע באתר'); } catch {}
+});
+
+/* ===================== management: security & log ===================== */
+let logWarn = false;
+function security() {
+  const s = DB.security, locked = DB.people.filter(p => p.locked);
+  const log = DB.log.filter(l => !logWarn || l.warn).slice(0, 80);
+  return `<div class="grid2">
+    <section class="card"><h2>הגדרות כניסה</h2>
+      <form data-form="sec" style="display:grid;gap:12px">
+        <label class="f">אורך מינימלי לסיסמה<input type="number" id="sMin" min="8" max="32" value="${s.minLen}" ${user.sys === 'admin' ? '' : 'disabled'}></label>
+        <label class="f">נעילת חשבון אחרי ניסיונות כושלים<input type="number" id="sLock" min="3" max="10" value="${s.lockAfter}" ${user.sys === 'admin' ? '' : 'disabled'}></label>
+        <label class="f">ניתוק אוטומטי אחרי (שעות)<input type="number" id="sHours" min="1" max="72" value="${s.sessionHours}" ${user.sys === 'admin' ? '' : 'disabled'}></label>
+        <label class="check"><input type="checkbox" checked disabled> החלפת הסיסמה הזמנית חובה לפני הכניסה הראשונה</label>
+        ${user.sys === 'admin' ? '<div><button class="btn" type="submit">שמירת ההגדרות</button></div>' : '<p class="note-s">רק מנהלי מערכת משנים הגדרות.</p>'}
+      </form></section>
+    <section class="card"><h2>חשבונות נעולים</h2>${locked.length ? locked.map(p => `<div class="li">${av(p)}<div class="t">${nm(p)}<span>${esc(p.id)}</span></div>${user.sys === 'admin' ? `<button class="btn sm ghost" data-act="toggleLock" data-id="${p.id}">שחרור</button>` : ''}</div>`).join('') : '<p class="empty">אין חשבונות נעולים.</p>'}
+      ${user.sys === 'admin' ? `<h2 style="margin-top:18px">גיבוי</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="backup">${ico('copy')}העתקת גיבוי (בלי סיסמאות)</button></div>` : ''}</section>
+  </div>
+  <section class="card"><h2>יומן פעולות <label class="toggle" style="font-size:14px;font-weight:400"><input type="checkbox" data-change="logWarn" ${logWarn ? 'checked' : ''}> רק אזהרות</label></h2>
+    <div class="scroll"><table class="tbl"><thead><tr><th>מתי</th><th>מי</th><th>מה</th></tr></thead><tbody>
+    ${log.map(l => { const p = P(l.by); return `<tr><td class="mute" style="white-space:nowrap">${esc(dmt(l.at))}</td><td style="white-space:nowrap">${p ? esc(p.name) : '—'}</td><td class="${l.warn ? 'late' : ''}">${esc(l.act)}</td></tr>`; }).join('')}
+    </tbody></table></div></section>
+  <p class="note-s" style="margin-top:10px">הסיסמאות נשמרות בשרת מוצפנות (PBKDF2) ואף אחד לא יכול לראות אותן, גם לא מנהלים. היומן נשמר בשרת ואי אפשר למחוק ממנו.</p>`;
+}
+Object.assign(ACT, {
+  logWarn: b => { logWarn = b.checked; content.innerHTML = security(); },
+  backup: () => copy(JSON.stringify({ exportedAt: nowIso(), ...DB, log: undefined }, null, 1), 'הגיבוי הועתק (בלי סיסמאות, הן לא נשלחות לדפדפן)'),
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form="sec"]'); if (!f) return;
+  e.preventDefault(); if (user.sys !== 'admin') return;
+  try { await act('settings.security', { minLen:+$('#sMin').value, lockAfter:+$('#sLock').value, sessionHours:+$('#sHours').value }); toast('ההגדרות נשמרו'); } catch {}
+});
+
+/* ===================== AI assistant (connects once the API key is on the server) ===================== */
+// Prices per million tokens (input / output) from Anthropic's pricing page, Dec 2026.
+// est = rough cost of one typical message here: ~6,000 tokens in (instructions + context), ~1,500 out.
+const MODELS = {
+  haiku:  { n:'Claude Haiku 5.5',  price:'$0.10 / $0.50', use:'שאלות קצרות, ניסוח, סיכום', est:0.0014 },
+  sonnet: { n:'Claude Sonnet 5.5', price:'$2 / $10',      use:'ברירת המחדל: תכנון, מסמכים, מצגות', est:0.027 },
+  opus:   { n:'Claude Opus 5.5',   price:'$4 / $20',      use:'פרויקטים גדולים, רק באישור מנהל/ת', est:0.054 },
+};
+let aiTab = 'chat', aiModel = null;
+const aiToday = id => DB.ai.chat.filter(m => m.uid === id && m.role === 'ai' && m.at?.slice(0,10) === todayIso).reduce((a, m) => a + (m.cost || 0), 0);
+function ai() {
+  DB.ai.rules ||= { autoTasks:true, autoInternalEvents:true, opusNeedsAdmin:true };
+  aiModel ||= DB.ai.model;
+  const tabs = [['chat','שיחה'],['files','קבצים שנוצרו'],['pc','חיבור למחשב'], ...(user.sys === 'admin' ? [['settings','הגדרות ותקציב']] : [])];
+  return `<div class="tabs2">${tabs.map(([k, l]) => `<button data-act="aiTab" data-t="${k}" class="${aiTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${aiTab === 'chat' ? aiChat() : aiTab === 'files' ? aiFiles() : aiTab === 'pc' ? aiPc() : aiSettings()}`;
+}
+function aiChat() {
+  const left = Math.max(0, DB.ai.budget - DB.ai.spent);
+  return `<p class="flag info">העוזר עוד לא מחובר. כדי לחבר אותו צריך להכניס את מפתח ה־API שלך לשרת (לא בצ׳אט). אחרי זה Claude יענה כאן, עם התקציב והמגבלות שמוגדרים בלשונית ״הגדרות ותקציב״.</p>
+  <div class="cols">
+    <section class="card" style="display:flex;flex-direction:column;min-height:320px">
+      <h2>שיחה עם העוזר <span class="pill n">${esc(MODELS[aiModel].n)}</span></h2>
+      <div style="flex:1;display:grid;place-items:center"><p class="empty" style="text-align:center">כאן תופיע השיחה.<br>למשל: "תכין מצגת קצרה לאסיפה", "תעזור לתכנן את יריד הספרים".</p></div>
+      <form style="display:flex;gap:8px;margin-top:14px;align-items:end" onsubmit="return false">
+        <textarea rows="2" style="min-height:48px" placeholder="יהיה זמין אחרי חיבור העוזר" disabled></textarea>
+        <button class="btn" type="button" disabled aria-label="שליחה">${ico('send','flip')}</button>
+      </form>
+    </section>
+    <div class="stack-y">
+      <section class="card"><h2>תקציב החודש</h2>
+        <div class="bar" style="height:10px"><i style="width:${Math.min(100, DB.ai.spent / DB.ai.budget * 100)}%;background:var(--acc)"></i></div>
+        <p style="margin-top:8px"><b>$${DB.ai.spent.toFixed(2)}</b> <span class="mute">מתוך $${DB.ai.budget} לחודש · נשארו $${left.toFixed(2)}</span></p>
+        <p class="note-s">מגבלה יומית לכל משתמש/ת: $${DB.ai.dailyCap.toFixed(2)}.</p></section>
+      <section class="card"><h2>מודל</h2><div class="opts">${Object.entries(MODELS).map(([k, m]) => { const off = k === 'opus' && DB.ai.rules?.opusNeedsAdmin && user.sys !== 'admin';
+        return `<label class="opt" style="${off ? 'opacity:.55' : ''}"><input type="radio" name="aiModel" value="${k}" data-change="aiModel" ${aiModel === k ? 'checked' : ''} ${off ? 'disabled' : ''}><span><b style="font-weight:500">${m.n}</b><br><span class="note-s">${m.use} · <span dir="ltr">${m.price}</span> למיליון טוקנים</span></span></label>`; }).join('')}</div></section>
+      ${can(user,'ai.approve') && DB.ai.approvals.length ? `<section class="card"><h2>ממתין לאישור שלך</h2>${DB.ai.approvals.map(a => `<div class="li" style="align-items:flex-start"><div class="t"><b style="font-weight:400">${esc(a.what)}</b><span>ביקש/ה ${esc(P(a.by)?.name || '')} · ${esc(dmt(a.at))}</span></div><span class="rowacts"><button class="btn sm" data-act="aiApprove" data-id="${esc(a.id)}">אישור</button><button class="btn sm ghost" data-act="aiReject" data-id="${esc(a.id)}">דחייה</button></span></div>`).join('')}</section>` : ''}
+      <section class="card"><h2>על מה העוזר יענה</h2><ul class="rules">
+        <li class="ok">עבודת המועצה: אירועים, תכניות, מצגות, מסמכים, ניסוח וסיכומים</li>
+        <li class="ok">משימות ואירועים פנימיים: נוצרים מיד ונרשמים ביומן</li>
+        <li>שינויים באתר הציבורי: רק אחרי אישור של מנהל/ת</li>
+        <li>משתמשים, סיסמאות והרשאות: העוזר לא נוגע בהם</li>
+        <li>נושאים שלא קשורים למועצה: העוזר יפנה בנימוס חזרה לעבודה</li></ul></section>
+    </div>
+  </div>`;
+}
+function aiFiles() {
+  return `<section class="card"><h2>קבצים שהעוזר יצר</h2>
+    ${DB.ai.files.map(f => `<div class="li"><span class="ibtn sm" style="border:0;background:var(--acc-soft);color:var(--acc)">${ico('file')}</span><div class="t"><b>${esc(f.name)}</b><span>${esc(P(f.by)?.name || '')} · ${esc(dmt(f.at))}</span></div><button class="btn sm ghost" disabled title="יעבוד אחרי חיבור השרת">הורדה</button></div>`).join('') || '<p class="empty">עוד לא נוצרו קבצים.</p>'}
+    <p class="note-s" style="margin-top:12px">העוזר יוצר קבצי PowerPoint, Word, Excel ו־PDF בעזרת יכולות יצירת הקבצים של Claude. הקבצים נשמרים כאן להורדה ונפתחים בתוכנות הרגילות.</p></section>`;
+}
+function aiPc() {
+  return `<section class="card"><h2>שתי דרכים לעבוד עם זה במחשב</h2>
+    <h3 style="font-size:16px;margin-top:6px">1. הכי פשוט: להוריד את הקבצים</h3>
+    <p class="mute" style="margin-top:4px">מבקשים מהעוזר כאן מצגת או מסמך, מורידים מ״קבצים שנוצרו״ ופותחים ב־PowerPoint או ב־Word לעריכה אחרונה. מתאים לכולם.</p>
+    <h3 style="font-size:16px;margin-top:18px">2. לפרויקטים גדולים: Claude Code במחשב</h3>
+    <p class="mute" style="margin-top:4px">Claude Code עובד ישירות על תיקייה במחשב: יכול לבנות אתר, לסדר קבצים ולהריץ קוד. משתמשים בו רק בפרויקטים של המועצה, ורק מי שקיבל/ה מפתח אישי מהמנהל/ת.</p>
+    <ol class="agenda" style="margin-top:10px">
+      <li>המנהל/ת יוצר/ת לך מפתח אישי ב־Claude Console, בתוך סביבת העבודה (Workspace) של המועצה. לסביבה הזאת יש מגבלת הוצאה חודשית, כך שאי אפשר לחרוג מהתקציב.</li>
+      <li>מתקינים את Claude Code לפי ההוראות הרשמיות: <a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">docs.claude.com</a>.</li>
+      <li>פותחים תיקייה נפרדת לפרויקט של המועצה ומפעילים את Claude Code רק בתוכה.</li>
+      <li>מסיימים? המנהל/ת יכול/ה לבטל את המפתח בכל רגע.</li></ol>
+    <p class="flag bad" style="margin-top:14px">המפתח הוא כמו סיסמה לכרטיס אשראי של המועצה. לא שולחים אותו בווטסאפ, לא מצלמים אותו ולא מדביקים אותו בצ׳אט. מי שעוזב/ת את המועצה, המפתח שלו/ה מבוטל.</p></section>`;
+}
+function aiSettings() {
+  const cands = DB.people.filter(p => p.status !== 'staff');
+  const r = DB.ai.rules;
+  return `<div class="grid2">
+    <section class="card"><h2>מי משתמש בעוזר</h2><p class="note-s" style="margin-bottom:8px">צריך גם את ההרשאה "שימוש בעוזר ה־AI" לדרג שלו/ה (כרגע: ${PERM_COLS.filter(([c]) => DB.perms[c].includes('ai.use')).map(([, l]) => l).join(', ') || 'רק מנהלים'}).</p>
+      ${cands.map(p => `<label class="check" style="min-height:40px"><input type="checkbox" data-change="aiAccess" data-id="${p.id}" ${p.ai ? 'checked' : ''} ${p.sys === 'admin' ? 'disabled' : ''}> ${esc(p.name)}${p.role || p.status ? ` <span class="mute">· ${esc(p.role || STATUS[p.status])}</span>` : ''}${p.ai && !can(p,'ai.use') && p.sys !== 'admin' ? ' <span class="pill warn">אין הרשאה לדרג</span>' : ''}</label>`).join('')}</section>
+    <section class="card"><h2>תקציב ומגבלות</h2><form data-form="aiSet" style="display:grid;gap:12px">
+      <label class="f">תקציב חודשי ($)<input type="number" id="aiBudget" min="1" step="1" value="${DB.ai.budget}"></label>
+      <label class="f">מגבלה יומית לכל משתמש/ת ($)<input type="number" id="aiDaily" min="0.1" step="0.1" value="${DB.ai.dailyCap}"></label>
+      <label class="f">מודל ברירת מחדל<select id="aiDefault">${Object.entries(MODELS).map(([k, m]) => `<option value="${k}" ${DB.ai.model === k ? 'selected' : ''}>${m.n}</option>`).join('')}</select></label>
+      <label class="check"><input type="checkbox" id="aiOpus" ${r.opusNeedsAdmin ? 'checked' : ''}> Opus רק למנהלים</label>
+      <label class="check"><input type="checkbox" id="aiTasks" ${r.autoTasks ? 'checked' : ''}> העוזר יכול ליצור משימות בלי אישור</label>
+      <label class="check"><input type="checkbox" id="aiEvents" ${r.autoInternalEvents ? 'checked' : ''}> העוזר יכול להוסיף אירועים ללוח הפנימי בלי אישור</label>
+      <div><button class="btn" type="submit">שמירה</button></div></form></section>
+  </div>
+  <section class="card"><h2>כמה זה מספיק</h2>
+    <div class="scroll"><table class="tbl"><thead><tr><th>מודל</th><th>מחיר למיליון טוקנים (קלט / פלט)</th><th>הודעה טיפוסית</th><th>הודעות ב־$${DB.ai.budget}</th></tr></thead><tbody>
+    ${Object.values(MODELS).map(m => `<tr><td>${m.n}</td><td dir="ltr" style="text-align:end">${m.price}</td><td dir="ltr" style="text-align:end">~$${m.est < 0.01 ? m.est.toFixed(4) : m.est.toFixed(3)}</td><td>כ־${Math.round(DB.ai.budget / m.est).toLocaleString('he-IL')}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="note-s" style="margin-top:8px">הערכה להודעה עם כ־6,000 טוקנים של הקשר ו־1,500 של תשובה. יצירת מצגת עולה יותר, בערך <span dir="ltr">$0.10–$0.20</span> ב־Sonnet. המגבלה החודשית האמיתית מוגדרת גם ב־Claude Console, כך שגם אם משהו פה ישתבש, אי אפשר לעבור את התקציב.</p></section>`;
+}
+Object.assign(ACT, {
+  aiTab: b => { aiTab = b.dataset.t; content.innerHTML = ai(); },
+  aiModel: b => { aiModel = b.value; content.innerHTML = ai(); },
+  aiAccess: async b => { try { await act('ai.access', { id:b.dataset.id, on:b.checked }); content.innerHTML = ai(); } catch { b.checked = !b.checked; } },
+  aiApprove: async b => { try { await act('ai.decide', { id:b.dataset.id, approve:true }); rerender(); } catch {} },
+  aiReject: async b => { try { await act('ai.decide', { id:b.dataset.id, approve:false }); rerender(); } catch {} },
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form="aiSet"]'); if (!f) return;
+  e.preventDefault();
+  try { await act('ai.settings', { budget:+$('#aiBudget').value, dailyCap:+$('#aiDaily').value, model:$('#aiDefault').value,
+    rules:{ opusNeedsAdmin:$('#aiOpus').checked, autoTasks:$('#aiTasks').checked, autoInternalEvents:$('#aiEvents').checked } }); toast('נשמר'); } catch {}
+});
+
+/* ===================== timetable ===================== */
+// Real class list and bell times from Shahaf; lessons, teachers and changes below are SAMPLE data
+// in the exact shape the Worker returns (/api/classes and /api/class).
+const SAMPLE_CLASSES = [[1,'ט׳',1],[2,'ט׳',2],[3,'ט׳',3],[4,'ט׳',4],[37,'ט׳',5],[8,'י׳',1],[9,'י׳',2],[10,'י׳',3],[11,'י׳',4],[12,'י׳',5],[39,'י׳',6],
+  [16,'י״א',1],[17,'י״א',2],[18,'י״א',3],[19,'י״א',4],[20,'י״א',5],[44,'י״א',6],[23,'י״ב',1],[24,'י״ב',2],[25,'י״ב',3],[26,'י״ב',4],[27,'י״ב',5],[45,'י״ב',6],
+  [29,'י״ג',1],[30,'י״ג',2],[31,'י״ג',3],[32,'י״ג',4],[34,'י״ד',1],[35,'י״ד',2],[36,'י״ד',3]].map(([id,grade,num]) => ({ id:String(id), grade, num:String(num), name:`${grade} ${num}` }));
+const BELLS = [['07:25','08:10'],['08:10','08:55'],['08:55','09:40'],['09:55','10:40'],['10:40','11:25'],['11:30','12:15'],['12:15','13:00'],['13:40','14:25'],['14:25','15:10'],['15:15','16:00'],['16:00','16:45']];
+function sampleData(cls, week) {
+  const c = SAMPLE_CLASSES.find(x => x.id === String(cls)) || SAMPLE_CLASSES[0];
+  const room = `${30 + +c.id} ${c.grade.replace(/[׳״]/g,'')}-${c.num}`;
+  const S = { math:['מתמטיקה','לוי רונית'], eng:['אנגלית','כהן אבי'], heb:['לשון','מזרחי דנה'], hist:['היסטוריה','פרידמן יעל'], phys:['פיזיקה','אזולאי משה','מעבדת פיזיקה'],
+    bible:['תנ״ך','ברק נועם'], civ:['אזרחות','שגיא מיכל'], sport:['חינוך גופני','חדד עומר','אולם ספורט'], lit:['ספרות','מזרחי דנה'], edu:['שעת חינוך','לוי רונית'],
+    cs:[['אוריינות מחשב ומידע','פנחס טל','12 מחשבים'],['אוריינות מחשב ומידע','גל יערה','14 מחשבים'],['אוריינות מחשב ומידע','דהן אורי','16 מחשבים']] };
+  const PLAN = [['','math','math','eng','eng','heb','hist','bible'],['','phys','phys','cs','cs','lit','sport','sport'],['','heb','math','math','eng','civ','edu','bible'],
+    ['','eng','hist','bible','bible','math','phys','cs'],['','lit','lit','sport','math','heb','eng',''],['','math','eng','edu','civ']];
+  const base = new Date(TODAY); base.setDate(base.getDate() - base.getDay() + (base.getDay() === 6 ? 7 : 0) + 7 * week);
+  const dateOf = i => { const d = new Date(base); d.setDate(d.getDate() + i); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const NAMES = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
+  const days = NAMES.map((n,i) => ({ day:i, label:`יום ${n} ${dm(dateOf(i)).split('.').map(x => x.padStart(2,'0')).join('.')}`, date:dateOf(i), holiday: week === 0 && i === 0 ? 'עשרה בטבת' : null }));
+  const lesson = k => (Array.isArray(S[k][0]) ? S[k] : [S[k]]).map(([subject, teacher, r]) => ({ subject, teacher, room: r || room }));
+  const grid = BELLS.map((_, p) => days.map((_, d) => ({ lessons: PLAN[d][p] ? lesson(PLAN[d][p]) : [], changes: [] })));
+  const add = (d, ps, ch) => ps.forEach(p => grid[p][d].changes.push(ch));
+  const flip = week % 2 !== 0;
+  add(flip ? 2 : 0, [3,4], { type:'exam', text:`מבחן בלשון שכבה ${c.grade}, ${room}`, detail:null });
+  add(1, [1,2], { type:'event', text:`פעילות בשכבה ${c.grade} – חברה בישראל, ${room}`, detail:null });
+  add(2, [5], { type:'cancel', text:'ביטול אזרחות, שגיא מיכל', detail:null });
+  add(3, [2], { type:'sub', text:`ברק נועם <- פרידמן יעל ${room}`, detail:null, substitute:'ברק נועם', replaces:'פרידמן יעל', room });
+  add(4, [1,2], { type:'exam', text:`מבחן בהיסטוריה שכבה ${c.grade}, ${room}`, detail:'לקבוצה של פרידמן יעל' });
+  add(4, [3], { type:'event', text:`תדריך לשכבה ${c.grade} באולם`, detail:null });
+  const item = (d, from, to, title, x = {}) => ({ date:dateOf(d), from, to, title, classes:`${c.grade}-${c.num}`, group:null, room, info:null, ...x });
+  return {
+    cls: c, updated: { date: (d => iso(d.getFullYear(), d.getMonth(), d.getDate()))(new Date(TODAY - 2 * 864e5)), time:'14:16' }, fetchedAt: new Date().toISOString(),
+    week: { days, periods: BELLS.map(([start,end], n) => ({ n, start, end })), grid },
+    changes: [item(2,5,5,null,{ info:'שגיא מיכל, ביטול שעור', classes:null, room:null }), item(3,2,2,null,{ info:'פרידמן יעל, מילוי מקום: ברק נועם', classes:null })],
+    exams: [item(flip ? 2 : 0,3,4,`מבחן בלשון שכבה ${c.grade}`,{ group:'מזרחי דנה' }), item(4,1,2,`מבחן בהיסטוריה שכבה ${c.grade}`,{ group:'פרידמן יעל' }), item(9,3,4,`מבחן במתמטיקה שכבה ${c.grade}`,{ group:'לוי רונית' })],
+    events: [item(1,1,2,`פעילות בשכבה ${c.grade} – חברה בישראל`), item(4,3,3,`תדריך לשכבה ${c.grade} באולם`,{ room:null }), item(8,0,10,`סיור שכבתי`,{ room:null, classes:`${c.grade}-1...${c.grade}-5` })],
+    messages: [{ text:'ביום חמישי יתקיים תרגיל פינוי בשיעור 4. יש לצאת עם המורה לנקודת הכינוס במגרש.' }],
+  };
+}
+
+const TT = { cls:null, week:0, tab:'week', day:null, data:null, classes:null, loading:false, error:null, req:0 };
+try { TT.cls = localStorage.getItem('mt_cls'); } catch {}
+TT.cls ||= CONFIG.defaultClass;
+const TYPE = { exam:'מבחן', event:'פעילות', cancel:'ביטול', sub:'מילוי מקום', change:'שינוי' };
+const perLabel = (f, t) => f == null ? '' : (f <= 0 && t >= 10) ? 'כל היום' : f === t ? `שיעור ${f}` : `שיעורים ${f}–${t}`;
+const mins = t => { const [h,m] = t.split(':').map(Number); return h * 60 + m; };
+
+async function loadTT() {
+  const api = CONFIG.timetableApi.replace(/\/$/, ''), req = ++TT.req;
+  $('#ttDemo').hidden = !!api;
+  if (!api) { TT.classes = SAMPLE_CLASSES; TT.data = sampleData(TT.cls, TT.week); TT.error = null; renderTT(); return; }
+  TT.loading = true; TT.error = null; renderTT();
+  try {
+    if (!TT.classes) TT.classes = await (await fetch(`${api}/api/classes`)).json();
+    const r = await fetch(`${api}/api/class?cls=${encodeURIComponent(TT.cls)}&week=${TT.week}`);
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    if (req !== TT.req) return;           // a newer request (other class/week) already started
+    TT.data = data;
+  } catch { if (req === TT.req) TT.error = true; }
+  if (req === TT.req) { TT.loading = false; renderTT(); }
+}
+
+// "מבחן" + "מבחן בלשון…" would repeat itself, so the type label only shows when the text doesn't start with it
+const chipText = c => {
+  const label = TYPE[c.type] || TYPE.change, text = c.type === 'sub' && c.substitute ? `${c.substitute} במקום ${c.replaces}` : c.text;
+  return (text.startsWith(label) ? '' : `<i>${label}</i> `) + esc(text);
+};
+// Groups same-subject lessons and marks cancelled / substituted ones using the cell's changes.
+function cellHTML(cell) {
+  const cancels = cell.changes.filter(c => c.type === 'cancel').map(c => c.text);
+  const subs = cell.changes.filter(c => c.type === 'sub');
+  const groups = {};
+  cell.lessons.forEach(l => (groups[l.subject] ??= []).push(l));
+  const ch = cell.changes.map(c => `<span class="ch ${c.type}">${chipText(c)}${c.detail ? `<small>${esc(c.detail)}</small>` : ''}</span>`).join('');
+  const ls = Object.entries(groups).map(([subj, ls]) => {
+    const off = ls.every(l => l.teacher && cancels.some(t => t.includes(l.teacher)));
+    const sub = subs.find(s => ls.some(l => l.teacher === s.replaces));
+    const info = ls.length > 1 ? `${ls.length} קבוצות` : [ls[0].teacher, ls[0].room].filter(Boolean).join(' · ');
+    return `<div class="les${off ? ' x' : ''}" title="${esc(ls.map(l => [l.teacher, l.room].filter(Boolean).join(' · ')).join('\n'))}"><b>${esc(subj)}</b><span>${esc(info)}</span>${sub ? `<span class="subn">מילוי מקום: ${esc(sub.substitute)}</span>` : ''}</div>`;
+  }).join('');
+  return ch + ls;
+}
+
+function weekView(w) {
+  const now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+  const used = w.grid.map(row => row.some(c => c.lessons.length || c.changes.length));
+  const first = used.indexOf(true), last = used.lastIndexOf(true);
+  if (first < 0) return '<p class="empty">אין שיעורים בשבוע הזה.</p>';
+  const rows = w.periods.map((p, i) => ({ ...p, i })).slice(first, last + 1);
+  const isNow = (d, p) => d.date === todayIso && p.start && mins(p.start) <= nowM && nowM < mins(p.end);
+  const gap = (a, b) => a && b && a.end && b.start ? mins(b.start) - mins(a.end) : 0;
+  const shortDay = d => d.label.replace(/^יום\s*/, '').replace(/\s*\d{1,2}\.\d{1,2}$/, '');
+
+  // summary of the next school day
+  const nd = w.days.find(d => d.date >= todayIso);
+  let soon = '';
+  if (nd) {
+    const di = w.days.indexOf(nd), list = [];
+    w.grid.forEach((row, p) => row[di].changes.forEach(c => {
+      const prev = list.find(x => x.text === c.text && x.type === c.type && x.to === w.periods[p].n - 1);
+      if (prev) prev.to = w.periods[p].n; else list.push({ ...c, from: w.periods[p].n, to: w.periods[p].n });
+    }));
+    soon = `<div class="soon"><b>${nd.date === todayIso ? 'היום' : rel(nd.date) === 'מחר' ? 'מחר' : 'יום ' + esc(shortDay(nd))}, ${esc(dm(nd.date))}</b>
+      ${list.length ? `<ul>${list.map(c => `<li class="ch ${c.type}"><i>${esc(perLabel(c.from, c.to))}</i> · ${chipText(c)}</li>`).join('')}</ul>` : '<span class="mute">אין שינויים, מבחנים או אירועים</span>'}</div>`;
+  }
+
+  // desktop grid
+  const cols = w.days.length;
+  let g = `<div class="ttg" style="grid-template-columns:64px repeat(${cols},minmax(0,1fr))"><div class="h p"></div>`;
+  g += w.days.map(d => `<div class="h${d.date === todayIso ? ' today' : ''}"><b>${esc(shortDay(d))}</b><span>${esc(dm(d.date))}${d.date === todayIso ? ' · היום' : ''}</span>${d.holiday ? `<em>${esc(d.holiday)}</em>` : ''}</div>`).join('');
+  rows.forEach((p, k) => {
+    const g2 = gap(rows[k - 1], p);
+    if (k && g2 >= 10) g += `<div class="brk">הפסקה · ${g2} דק׳</div>`;
+    g += `<div class="p"><b>${p.n}</b><span>${esc(p.start || '')}</span><span>${esc(p.end || '')}</span></div>`;
+    g += w.days.map((d, di) => `<div class="${d.date === todayIso ? 'today' : ''}${isNow(d, p) ? ' now' : ''}${d.date < todayIso ? ' off' : ''}">${cellHTML(w.grid[p.i][di])}</div>`).join('');
+  });
+  g += '</div>';
+
+  // phone: one day at a time
+  if (TT.day == null || !w.days[TT.day]) { const t = w.days.findIndex(d => d.date >= todayIso); TT.day = t < 0 ? 0 : t; }
+  const d = w.days[TT.day], di = TT.day;
+  let m = `<div class="tday"><div class="dchips">${w.days.map((x, i) => `<button class="${i === di ? 'on' : ''}${x.date === todayIso ? ' today' : ''}" data-tday="${i}"><b>${esc(WD[i] || shortDay(x))}</b><span>${esc(dm(x.date))}</span></button>`).join('')}</div>`;
+  if (d.holiday) m += `<p class="hol">${esc(d.holiday)}</p>`;
+  const dr = rows.filter(p => w.grid[p.i][di].lessons.length || w.grid[p.i][di].changes.length);
+  m += dr.length ? dr.map((p, k) => { const g2 = gap(dr[k - 1], p); return `${k && g2 >= 10 && dr[k - 1].n === p.n - 1 ? `<p class="mbrk">הפסקה · ${g2} דק׳</p>` : ''}<div class="prow${isNow(d, p) ? ' now' : ''}"><div class="pn"><b>${p.n}</b><span>${esc(p.start || '')}</span><span>${esc(p.end || '')}</span></div><div class="pc">${cellHTML(w.grid[p.i][di])}</div></div>`; }).join('') : '<p class="empty">אין שיעורים ביום הזה.</p>';
+  m += '</div>';
+  return soon + g + m;
+}
+
+function listView(items, kind) {
+  const up = items.filter(x => !x.date || x.date >= todayIso);
+  if (!up.length) return `<p class="empty">${kind === 'messages' ? 'אין הודעות כרגע.' : 'אין פריטים קרובים לכיתה הזאת.'}</p>`;
+  if (kind === 'messages') return up.map(m => `<div class="msg">${esc(m.text)}</div>`).join('');
+  const byDate = {};
+  up.forEach(x => (byDate[x.date || ''] ??= []).push(x));
+  const cls = kind === 'exams' ? 'exam' : kind === 'events' ? 'event' : '';
+  return Object.entries(byDate).sort(([a], [b]) => a.localeCompare(b)).map(([date, xs]) => `<section class="lday">
+    <h3>${date ? esc(fmt(date, { weekday:'long', day:'numeric', month:'long' })) : 'ללא תאריך'}${date && days(date) <= 1 ? ` <span class="tag">${esc(rel(date))}</span>` : ''}</h3>
+    ${xs.sort((a, b) => (a.from ?? 0) - (b.from ?? 0)).map(x => {
+      const k = cls || (/ביטול/.test(x.info || '') ? 'cancel' : /מילוי/.test(x.info || '') ? 'sub' : '');
+      return `<div class="litem ${k}"><span class="per">${esc(perLabel(x.from, x.to))}</span><b>${esc(x.title || x.info || x.text || '')}</b>
+      ${[x.room && `חדר ${x.room}`, x.group && `קבוצה של ${x.group}`, x.classes && `כיתות: ${x.classes}`].filter(Boolean).length ? `<div class="mt">${[x.room && `חדר ${x.room}`, x.group && `קבוצה של ${x.group}`, x.classes && `כיתות: ${x.classes}`].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('')}</div>` : ''}</div>`; }).join('')}
+  </section>`).join('');
+}
+
+function renderTT() {
+  const sel = $('#ttClass');
+  if (TT.classes && sel.options.length !== TT.classes.length) {
+    const grades = [...new Set(TT.classes.map(c => c.grade))];
+    sel.innerHTML = grades.map(g => `<optgroup label="שכבת ${esc(g)}">${TT.classes.filter(c => c.grade === g).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
+  }
+  sel.value = TT.cls;
+  const D2 = TT.data;
+  $('#ttUpd').textContent = D2?.updated?.date ? `עודכן בשחף: ${dm(D2.updated.date)}, ${D2.updated.time}` : '';
+  const cnt = k => D2 ? (D2[k] || []).filter(x => !x.date || x.date >= todayIso).length : 0;
+  const tabs = [['week','השבוע'],['changes','שינויים'],['exams','מבחנים'],['events','אירועים'],['messages','הודעות']];
+  $('#ttTabs').innerHTML = tabs.map(([k, l]) => `<button role="tab" aria-selected="${TT.tab === k}" class="${TT.tab === k ? 'on' : ''}" data-ttab="${k}">${l}${k !== 'week' && cnt(k) ? ` (${cnt(k)})` : ''}</button>`).join('');
+  $('#ttWeek').hidden = TT.tab !== 'week';
+  const w = D2?.week;
+  $('#ttRange').textContent = w?.days?.length ? `${dm(w.days[0].date)}–${dm(w.days[w.days.length - 1].date)}` : '';
+  $('#ttNow').hidden = TT.week === 0;
+  const src = `${CONFIG.shahafUrl}/?cls=${encodeURIComponent(TT.cls)}&tab=changestable`;
+  $('#ttSrc').innerHTML = `המקור: <a href="${esc(src)}" target="_blank" rel="noopener">מערכת שחף של בית הספר</a>. אם משהו נראה לא נכון, שחף קובע.`;
+  const body = $('#ttBody');
+  if (TT.loading && !D2) body.innerHTML = '<div class="tload"><div></div><div></div><div></div></div>';
+  else if (TT.error) body.innerHTML = `<p class="flag">לא הצלחנו לטעון את המערכת כרגע. אפשר לראות אותה ישירות ב<a href="${esc(src)}" target="_blank" rel="noopener">אתר שחף</a>.</p>`;
+  else if (!D2) body.innerHTML = '';
+  else body.innerHTML = TT.tab === 'week' ? (w ? weekView(w) : '<p class="empty">אין מערכת לשבוע הזה.</p>') : listView(D2[TT.tab] || [], TT.tab);
+  body.style.opacity = TT.loading ? .5 : 1;
+}
+
+$('#ttClass').addEventListener('change', e => { TT.cls = e.target.value; TT.day = null; try { localStorage.setItem('mt_cls', TT.cls); } catch {} loadTT(); });
+$('#schedPage').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ttab) { TT.tab = b.dataset.ttab; renderTT(); }
+  else if (b.dataset.week != null) { TT.week = b.dataset.week === '0' ? 0 : TT.week + +b.dataset.week; TT.day = null; loadTT(); }
+  else if (b.dataset.tday != null) { TT.day = +b.dataset.tday; renderTT(); }
+});
+
+
+/* ===================== router ===================== */
+const RENDER = { dashboard:overview, calendar, votes, tasks, members, attendance, groups, elections, ai, users, perms, content:contentPage, security, me };
+let booted = false;
+function route() {
+  if (!booted) return;
+  const h = location.hash.slice(1) || 'home';
+  const show = id => ['site','loginView','firstView','app'].forEach(x => $('#' + x).hidden = x !== id);
+  if (PAGE[h]) {
+    if (!user) { location.replace('#login'); return; }
+    if (user.mustChange) { show('firstView'); $('#firstTitle').textContent = `שלום ${first(user)}, זו הכניסה הראשונה שלך`; renderRules(); scrollTo(0,0); return; }
+    show('app'); renderDash(h); scrollTo(0,0);
+  } else if (h === 'login') {
+    if (user) { location.replace(user.mustChange ? '#dashboard' : '#dashboard'); return; }
+    show('loginView'); scrollTo(0,0);
+  } else if (h === 'schedule') {
+    show('site'); $('#homeMain').hidden = true; $('#schedPage').hidden = false;
+    scrollTo(0,0); if (!TT.data) loadTT(); else renderTT();
+  } else {
+    show('site'); $('#homeMain').hidden = false; $('#schedPage').hidden = true;
+    const el = h !== 'home' && document.getElementById(h);
+    if (el) el.scrollIntoView(); else scrollTo(0,0);
+  }
+}
+paintIcons(document);
+addEventListener('hashchange', route);
+// Start: show the public site right away, then check whether this browser is still logged in.
+(async () => {
+  renderPublic();
+  if (TOKEN) {
+    try { await refresh(); }
+    catch (e) { if (e.status === 403 && /סיסמה אישית/.test(e.message)) { try { const r = await api('/api/login-state'); } catch {} } keepToken(null); user = null; }
+  }
+  booted = true; route();
+  loadPublic();
+})();
+// Keep the dashboard fresh when the member comes back to the tab
+addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && user && !user.mustChange && !$('#app').hidden && !document.querySelector('dialog[open]')) { try { await refresh(); rerender(); } catch {} } });
+}
+</script>
+</body>
+</html>

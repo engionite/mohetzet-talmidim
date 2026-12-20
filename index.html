@@ -481,6 +481,85 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
  .cm{white-space:normal}.cm.u{max-width:88%}
 }
 @media(prefers-reduced-motion:reduce){.spin,.dots i{animation:none}.cl-side{transition:none}}
+/* thinking, attachments, file cards */
+.think{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-top:4px}
+.think .dots{padding:0}
+.av2.live svg{animation:spin 2.4s linear infinite}
+.cl-atts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cl-att-i{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.cl-att-i img{width:100%;height:100%;object-fit:cover}
+.cl-att-i button{position:absolute;top:3px;inset-inline-end:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgb(0 0 0/.6);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.cl-att-i button svg{width:12px;height:12px}
+.cl-clip{border:0;background:none;color:var(--mute)}.cl-clip:hover{color:var(--ink);background:var(--bg2)}
+.cl.drop .cl-box{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.cm-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.cm-imgs img{max-width:180px;max-height:140px;border-radius:10px;border:1px solid var(--line);display:block}
+.note-chip{display:flex;align-items:center;gap:6px;border:0;background:var(--acc-soft);color:var(--acc);font:inherit;font-size:12.5px;padding:3px 9px;border-radius:7px;margin-bottom:6px;cursor:pointer;max-width:100%}
+.note-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.note-chip svg{width:13px;height:13px;flex:none}
+.fcard{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px;margin:10px 0;background:var(--card);max-width:520px}
+.fcard-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:0;border-radius:10px}
+.fcard-open:hover .fmeta b{color:var(--acc)}
+.fthumb{width:124px;flex:none;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg2);color:var(--mute)}
+.fthumb .sl{border-radius:0;box-shadow:none;width:100%}
+.fthumb.doc{aspect-ratio:auto;height:70px;place-items:stretch;align-content:start;gap:5px;padding:9px 11px;background:#fff;color:#18181b;text-align:start}
+.fthumb.doc b{font-size:9px;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.fthumb.doc i{display:block;height:3px;border-radius:2px;background:#e3e1dc}.fthumb.doc i:last-child{width:60%}
+.fmeta{display:grid;gap:2px;min-width:0}.fmeta b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmeta small{color:var(--mute);font-size:13px}
+.fcard.creating{padding:10px}.fcard.creating .fmeta{flex:1}
+.shimmer{background:linear-gradient(100deg,var(--bg2) 30%,var(--acc-soft) 50%,var(--bg2) 70%);background-size:300% 100%;animation:shim 1.6s linear infinite;color:var(--acc)}
+.shimmer svg{width:26px;height:26px}
+@keyframes shim{from{background-position:100% 0}to{background-position:-200% 0}}
+.fbar{display:block;height:4px;border-radius:2px;background:var(--bg2);overflow:hidden;margin-top:6px}.fbar i{display:block;height:100%;width:35%;background:var(--acc);border-radius:2px;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(120%)}to{transform:translateX(-320%)}}
+/* preview panel */
+.cl.has-fp{grid-template-columns:264px minmax(340px,1fr) minmax(440px,1.25fr)}
+.fp{display:flex;flex-direction:column;min-height:0;min-width:0;border-inline-start:1px solid var(--line);background:var(--bg2)}
+.fp-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.fp-ic{width:32px;height:32px;border-radius:9px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}.fp-ic svg{width:18px;height:18px}
+.fp-t{flex:1;min-width:0;display:grid}.fp-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fp-t small{color:var(--mute);font-size:12.5px}
+.fp-head .ibtn{border:0;background:none}
+.fp-hint{font-size:12.5px;color:var(--mute);padding:8px 16px 0}
+.fp-body{flex:1;overflow-y:auto;padding:12px 18px 24px;display:grid;gap:18px;align-content:start}
+.fp-sl{position:relative}.fp-n{position:absolute;top:-2px;inset-inline-start:-14px;font-size:11px;color:var(--mute)}
+.fp-body [data-sel]{cursor:pointer;border-radius:4px;outline:2px dashed transparent;outline-offset:2px;transition:outline-color .1s}
+.fp-body [data-sel]:hover{outline-color:rgb(90 73 214/.55)}
+.fp-body .sl[data-sel]:hover{outline-color:transparent}.fp-body .sl[data-sel]:hover:not(:has([data-sel]:hover)){outline:2px dashed rgb(90 73 214/.55)}
+.fp-body [data-sel].picked{outline:2px solid #5a49d6!important;background-color:rgb(90 73 214/.10)}
+.fp-foot{border-top:1px solid var(--line);padding:10px 12px;background:var(--card);display:grid;gap:8px}
+.fp-chip{display:flex;align-items:center;gap:6px;background:var(--acc-soft);color:var(--acc);border-radius:8px;padding:3px 6px 3px 10px;font-size:13px}
+.fp-chip span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fp-chip svg{width:14px;height:14px;flex:none}.fp-chip .ibtn{border:0;background:none;color:inherit;width:28px;height:28px;min-height:0}
+.fp-in{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 10px;background:var(--bg)}
+.fp-in:focus-within{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.fp-in textarea{flex:1;border:0;outline:0;resize:none;background:none;font:inherit;font-size:15px;line-height:1.5;padding:6px 4px;max-height:160px;min-height:24px;box-shadow:none;color:inherit}
+.sl{container-type:inline-size;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:8px;box-shadow:0 1px 3px rgb(0 0 0/.14),0 6px 18px rgb(0 0 0/.07);font-family:Arial,'Heebo',sans-serif;direction:rtl;line-height:1.2;-webkit-user-select:none;user-select:none}
+.sl>*{position:absolute;margin:0}
+.sl .sh{display:block;box-sizing:border-box}.sl .ellipse{border-radius:50%}.sl .para{clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}
+.sl .tx{display:flex;flex-direction:column;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.sl .tx.emo{font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;line-height:1}
+.sl .tx ul{margin:0;padding:0 1.15em 0 0;list-style:disc}.sl .tx li{margin:0 0 .55em;line-height:1.25}
+.sl .im{overflow:hidden;background:rgb(128 128 128/.15)}.sl .im.round{border-radius:50%}.sl .im img{width:100%;height:100%;object-fit:cover;display:block}
+.sl .chx svg{display:block}
+.sl .tbx table{width:100%;border-collapse:collapse;direction:rtl}.sl .tbx th{color:#fff;text-align:right;padding:.6em .7em;border:1px solid var(--b)}.sl .tbx td{padding:.6em .7em;border:1px solid var(--b);text-align:right}
+.show{position:fixed;inset:0;z-index:200;background:#000;display:grid;grid-template-rows:1fr auto}
+.show-stage{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.show-slide{position:absolute;width:min(100vw,calc((100vh - 56px) * 16 / 9));inset:0;margin:auto;height:fit-content}
+.show-slide .sl{border-radius:0;box-shadow:none}
+.show-bar{display:flex;align-items:center;justify-content:center;gap:14px;height:56px;color:#bbb;font-size:14px}
+.show-bar .ibtn{border:0;background:rgb(255 255 255/.08);color:#eee}
+/* documents: always a white page, like paper */
+.dpage{background:#fff;color:#18181b;max-width:760px;width:100%;margin:0 auto;padding:48px 52px 56px;border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.12),0 8px 24px rgb(0 0 0/.06);font-family:Arial,'Heebo',sans-serif;font-size:15px;line-height:1.7}
+.dpage h1{font-size:28px;color:var(--d);margin:0 0 4px;line-height:1.25}.d-sub{color:var(--m);margin:0 0 22px}
+.dpage h2{font-size:21px;color:var(--d);margin:22px 0 8px}.dpage h3{font-size:17px;color:var(--a);margin:18px 0 6px}.dpage h4{font-size:15px;margin:14px 0 4px}
+.dpage p{margin:0 0 10px}.dpage ul,.dpage ol{margin:0 0 10px;padding-inline-start:24px}
+.dpage blockquote{margin:0 0 10px;padding-inline-start:12px;border-inline-start:3px solid var(--a);color:var(--m)}
+.d-note{background:var(--s);border-inline-start:3px solid var(--a);padding:8px 12px;border-radius:4px}
+.d-table table{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:14px}.d-table th{background:var(--a);color:#fff;text-align:right;padding:6px 10px}.d-table td{border:1px solid #d9d9d9;padding:6px 10px}.d-table tr:nth-child(odd) td{background:var(--s)}
+@media(max-width:1280px){.cl.has-fp{grid-template-columns:minmax(320px,1fr) minmax(420px,1.2fr)}.cl.has-fp>.cl-side{display:none}}
+@media(max-width:900px){
+ .cl.has-fp{grid-template-columns:1fr}
+ .fp{position:fixed;inset:0;z-index:80;border:0;padding-top:env(safe-area-inset-top)}
+ .fp-body{padding:10px 12px 20px}.dpage{padding:28px 22px}.fp-n{inset-inline-start:-9px}
+ .fp-foot{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.shimmer,.fbar i,.av2.live svg{animation:none}}
 /* calendar */
 .cal{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 .chead{display:flex;align-items:center;gap:8px;margin-bottom:14px}.chead h2{font-size:18px;flex:1;text-align:center}
@@ -693,6 +772,9 @@ const ICONS = {
   more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   up:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  play:'<path d="M8 5v14l11-7z"/>',
+  attach:'<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7-7L13 4.5a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4L14.6 7.7"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
   refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
@@ -1707,21 +1789,25 @@ function hello() {
   const h = new Date().getHours();
   return `${h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'}, ${esc(first(user))}`;
 }
-const SUGG = ['מה המשימות הפתוחות שלי?', 'תקבע אסיפה ליום שלישי הבא ב־12:15', 'תכין סדר יום לאסיפה הקרובה', 'תנסח הודעה לתלמידים על יריד חנוכה'];
+const SUGG = ['תכין מצגת קצרה על יריד חנוכה', 'תכין סדר יום לאסיפה הקרובה', 'מה המשימות הפתוחות שלי?', 'מתי יש לי מבחן השבוע?'];
 function chatUI() {
   const m = pickModel(), cap = DB.ai.dailyCap, used = DB.ai.myToday || 0, admin = user.sys === 'admin';
   const waiting = can(user,'ai.approve') ? DB.ai.approvals.length : 0;
   const list = (DB.aiChats || []).map(c => `<div class="cl-item${c.id === CH.id ? ' on' : ''}">
       <button class="cl-open" data-act="aiOpen" data-id="${esc(c.id)}" title="${esc(c.title)}"><span>${esc(c.title)}</span></button>
       <button class="ibtn sm cl-x" data-act="aiMenu" data-id="${esc(c.id)}" aria-label="אפשרויות לשיחה">${ico('more')}</button></div>`).join('');
+  const att = CH.att || [];
   const comp = `<form class="cl-comp" data-form="aiSend"><div class="cl-box">
+      ${att.length ? `<div class="cl-atts">${att.map((a, i) => `<span class="cl-att-i"><img src="${a.thumb}" alt="צילום מסך ${i + 1}"><button type="button" data-act="aiUnatt" data-i="${i}" aria-label="הסרת התמונה">${ico('x')}</button></span>`).join('')}</div>` : ''}
       <textarea id="clIn" rows="1" placeholder="${CH.msgs.length ? 'תשובה ל־Claude…' : 'במה אפשר לעזור?'}" aria-label="הודעה ל־Claude" ${DB.ai.connected ? '' : 'disabled'}>${esc(CH.draft)}</textarea>
       <div class="cl-row">
+        <button type="button" class="ibtn sm cl-clip" data-act="aiAttach" aria-label="צירוף צילום מסך" title="צירוף צילום מסך (אפשר גם להדביק או לגרור)" ${DB.ai.connected ? '' : 'disabled'}>${ico('attach')}</button>
+        <input type="file" id="clFile" accept="image/*" multiple hidden>
         <select id="clModel" data-change="aiModel" aria-label="מודל">${Object.entries(MODELS).map(([k, x]) => `<option value="${k}" ${k === m ? 'selected' : ''} ${k === 'opus' && opusOff() ? 'disabled' : ''}>${x.s}</option>`).join('')}</select>
         <button class="cl-send" type="submit" aria-label="שליחה" ${CH.busy || !DB.ai.connected ? 'disabled' : ''}>${CH.busy ? '<span class="spin"></span>' : ico('up')}</button>
       </div></div>
       <p class="cl-note">${DB.ai.connected ? 'Claude יכול לטעות. כדאי לבדוק דברים חשובים, ושינויים במערכת נרשמים ביומן.' : 'העוזר עוד לא מחובר לשרת.'}</p></form>`;
-  return `<div class="cl" id="cl">
+  return `<div class="cl${FP.id ? ' has-fp' : ''}" id="cl">
     <div class="clbg" data-act="aiSide"></div>
     <aside class="cl-side" id="clSide">
       <button class="cl-new" data-act="aiNew">${ico('plus')}שיחה חדשה</button>
@@ -1741,6 +1827,7 @@ function chatUI() {
         : `<div class="cl-empty"><h2 class="cl-hello"><span class="cl-mark">${ico('spark')}</span>${hello()}</h2>${comp}
             <div class="cl-sugg">${SUGG.map(s => `<button type="button" data-act="aiSugg">${esc(s)}</button>`).join('')}</div></div>`}
     </section>
+    ${FP.id ? panelHtml() : ''}
   </div>`;
 }
 function actHtml(a) {
@@ -1749,11 +1836,13 @@ function actHtml(a) {
     <span><b>${esc(a.label || '')}</b>${st === 'bad' || st === 'wait' ? `<small>${esc(a.msg || '')}</small>` : ''}</span></div>`;
 }
 function msgHtml(m, i) {
-  if (m.role === 'user') return `<div class="cm u">${esc(m.text)}</div>`;
-  const parts = (m.parts || []).map(p => p.type === 'action' ? actHtml(p) : `<div class="md">${md(p.text)}</div>`).join('');
-  const live = m.streaming;
-  return `<div class="cm a"><span class="av2">${ico('spark')}</span><div class="body">
-    ${parts || (live ? '<div class="md"><span class="dots"><i></i><i></i><i></i></span></div>' : '')}
+  if (m.role === 'user') return userMsgHtml(m);
+  const ps = m.parts || [], live = m.streaming, last = ps[ps.length - 1];
+  const parts = ps.map(p => p.type !== 'action' ? `<div class="md">${md(p.text)}</div>` : p.creating && p.running ? creatingCard(p) : p.file ? fileCard(p) : actHtml(p)).join('');
+  // "thinking" while Claude has not started writing, or is deciding the next step after an action
+  const thinking = live && (!last || (last.type === 'action' && !last.running));
+  return `<div class="cm a"><span class="av2${live ? ' live' : ''}">${ico('spark')}</span><div class="body">
+    ${parts}${thinking ? `<div class="think"><span class="dots"><i></i><i></i><i></i></span><span>${last ? 'ממשיך לעבוד…' : 'חושב…'}</span></div>` : ''}
     ${m.error ? `<p class="flag bad" style="margin-top:6px">${esc(m.error)}</p>` : ''}
     ${!live && (m.parts || []).some(p => p.type === 'text') ? `<div class="cm-tools"><button class="ibtn sm" data-act="aiCopy" data-i="${i}" aria-label="העתקה" title="העתקה">${ico('copy')}</button>${m.model ? `<span class="note-s">${esc(MODELS[m.model]?.s || '')}</span>` : ''}</div>` : ''}
   </div></div>`;
@@ -1766,12 +1855,16 @@ function fitChat() {
 }
 addEventListener('resize', fitChat);
 const thread = () => $('#clThread');
+const TOOL_RUN = { get_timetable:'קורא את מערכת השעות…', create_task:'יוצר משימה…', create_vote:'פותח הצבעה…', mark_attendance:'רושם נוכחות…', schedule_meeting:'קובע אסיפה…', save_group:'מעדכן קבוצה…', publish_event:'מכין אירוע לאתר…', publish_news:'מכין הודעה לאתר…' };
 const atBottom = () => { const t = thread(); return !t || t.scrollHeight - t.scrollTop - t.clientHeight < 80; };
 const toBottom = () => { const t = thread(); if (t) t.scrollTop = t.scrollHeight; };
 function paintChat() {
   if (page !== 'ai' || aiTab !== 'chat') return;
-  const stick = atBottom();
+  const stick = atBottom(), fpScroll = $('#fpBody')?.scrollTop;
   content.innerHTML = chatUI(); fitChat(); paintIcons(content);
+  if (fpScroll && $('#fpBody')) $('#fpBody').scrollTop = fpScroll;
+  fitText(content);
+  if (FP.sel) $('#fpBody')?.querySelector(`[data-sel="${CSS.escape(FP.sel.path)}"]`)?.classList.add('picked');
   const ta = $('#clIn'); if (ta) { grow(ta); }
   if (stick) toBottom();
 }
@@ -1784,7 +1877,7 @@ function paintLast() {
     const col = $('#clThread .cl-col'); if (!col) return paintChat();
     const stick = atBottom(), last = col.lastElementChild, i = CH.msgs.length - 1;
     const tmp = document.createElement('div'); tmp.innerHTML = msgHtml(CH.msgs[i], i); paintIcons(tmp);
-    last.replaceWith(tmp.firstElementChild);
+    const node = tmp.firstElementChild; last.replaceWith(node); fitText(node);
     if (stick) toBottom();
   });
 }
@@ -1797,18 +1890,19 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('submit', e => {
   if (!e.target.closest('[data-form="aiSend"]')) return;
-  e.preventDefault(); const t = CH.draft.trim(); if (t) sendAI(t);
+  e.preventDefault(); const t = CH.draft.trim(); if (t || CH.att.length) sendAI(t);
 });
 
 async function sendAI(text) {
   if (CH.busy) return;
+  const att = CH.att.splice(0);
   CH.busy = true; CH.draft = '';
-  CH.msgs.push({ role:'user', text });
+  CH.msgs.push({ role:'user', text: text || 'מה רואים פה?', ...(att.length ? { images: att.map(a => a.thumb) } : {}) });
   const reply = { role:'assistant', parts:[], streaming:true, model:pickModel() };
   CH.msgs.push(reply); paintChat(); toBottom();
   const fail = msg => { reply.error = msg; };
   try {
-    const r = await fetch(CONFIG.api + '/api/ai/chat', { method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer ' + TOKEN }, body: JSON.stringify({ text, chat:CH.id, model:pickModel() }) });
+    const r = await fetch(CONFIG.api + '/api/ai/chat', { method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer ' + TOKEN }, body: JSON.stringify({ text, chat:CH.id, model:pickModel(), ...(att.length ? { images: att.map(a => a.full), thumbs: att.map(a => a.thumb) } : {}) }) });
     if (!(r.headers.get('content-type') || '').includes('event-stream')) {
       const d = await r.json().catch(() => ({}));
       if (r.status === 401) { keepToken(null); location.hash = 'login'; return; }
@@ -1830,8 +1924,19 @@ async function sendAI(text) {
             let p = reply.parts[reply.parts.length - 1];
             if (!p || p.type !== 'text') reply.parts.push(p = { type:'text', text:'' });
             p.text += ev.v; paintLast();
-          } else if (ev.t === 'tool') { reply.parts.push({ type:'action', running:true, id:ev.id, label:ev.label }); paintLast(); }
-          else if (ev.t === 'tool_done') { const i = reply.parts.findIndex(p => p.id === ev.id); const a = { type:'action', ...ev }; if (i >= 0) reply.parts[i] = a; else reply.parts.push(a); paintLast(); }
+          } else if (ev.t === 'tool_start') {
+            const fileTool = /^(create_presentation|create_document|edit_file)$/.test(ev.name);
+            const ed = ev.name === 'edit_file' ? Object.values(FILES).find(f => f.id === FP.id) : null;
+            reply.parts.push({ type:'action', running:true, id:ev.id, label: TOOL_RUN[ev.name] || 'עובד…', ...(fileTool ? { creating: ev.name === 'create_document' ? 'doc' : ev.name === 'edit_file' ? (ed?.kind || 'deck') : 'deck', editing: ev.name === 'edit_file', n:0 } : {}) });
+            paintLast();
+          } else if (ev.t === 'tool_progress') { const p = reply.parts.find(x => x.id === ev.id); if (p) { p.n = ev.n; paintLast(); } }
+          else if (ev.t === 'tool') { const p = reply.parts.find(x => x.id === ev.id); if (p) p.label = ev.label; else reply.parts.push({ type:'action', running:true, id:ev.id, label:ev.label }); paintLast(); }
+          else if (ev.t === 'tool_done') {
+            const i = reply.parts.findIndex(p => p.id === ev.id); const a = { type:'action', ...ev }; delete a.t;
+            if (i >= 0) reply.parts[i] = a; else reply.parts.push(a);
+            if (ev.file) getFile(ev.file.id, true).then(F => { if (!F) return; if (FP.id === F.id || (!FP.id && innerWidth > 900)) FP.id = F.id; paintChat(); });
+            paintLast();
+          }
           else if (ev.t === 'error') fail(ev.msg);
           else if (ev.t === 'done') DB.ai.myToday = ev.today;
         }
@@ -1849,13 +1954,13 @@ async function sendAI(text) {
 }
 async function openChat(id) {
   if (CH.busy) return toast('רגע, Claude עוד עונה');
-  CH.id = id; CH.loading = true; CH.msgs = []; paintChat(); closeSide();
-  try { const c = await api('/api/ai/get', { id }); CH.title = c.title; CH.msgs = c.msgs; if (MODELS[c.model]) aiModel = c.model; }
+  CH.id = id; CH.loading = true; CH.msgs = []; FP.id = null; FP.sel = null; paintChat(); closeSide();
+  try { const c = await api('/api/ai/get', { id }); CH.title = c.title; CH.msgs = c.msgs; (c.files || []).forEach(f => FILES[f.id] = f); if (MODELS[c.model]) aiModel = c.model; }
   catch (e) { toast(e.message); CH.id = null; }
   CH.loading = false; paintChat(); toBottom();
 }
 const closeSide = () => $('#clSide')?.classList.remove('open');
-function newChat() { if (CH.busy) return toast('רגע, Claude עוד עונה'); Object.assign(CH, { id:null, title:'', msgs:[], draft:'' }); paintChat(); closeSide(); $('#clIn')?.focus(); }
+function newChat() { if (CH.busy) return toast('רגע, Claude עוד עונה'); Object.assign(CH, { id:null, title:'', msgs:[], draft:'' }); FP.id = null; paintChat(); closeSide(); $('#clIn')?.focus(); }
 
 function aiPc() {
   return `<section class="card"><h2>עבודה עם המחשב</h2>
@@ -1933,8 +2038,610 @@ document.addEventListener('submit', async e => {
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-form="aiQuick"]'); if (!f) return;
   e.preventDefault(); const t = $('#aiQuickIn').value.trim(); if (!t) return;
-  Object.assign(CH, { id:null, title:'', msgs:[], draft:'' }); aiTab = 'chat'; location.hash = 'ai';
+  Object.assign(CH, { id:null, title:'', msgs:[], draft:'' }); FP.id = null; aiTab = 'chat'; location.hash = 'ai';
   setTimeout(() => sendAI(t), 0);
+});
+
+/* ===================== files Claude makes: one slide design engine for the preview and the real .pptx ===================== */
+// Each slide becomes a list of simple shapes (rect, ellipse, text, image, chart, table) on a 13.33 × 7.5 inch page.
+// The preview draws them as HTML; the download hands the same list to PowerPoint, so both always match.
+const THEMES = {
+  violet:   { mode:'light', acc:'5A49D6', acc2:'9B8CFF', hero:'1E1945', soft:'EFEDFC', deco:'circles' },
+  ocean:    { mode:'light', acc:'0A6FB5', acc2:'38A3E8', hero:'0B2E4F', soft:'E6F2FB', deco:'blobs' },
+  midnight: { mode:'dark',  acc:'E83A6A', acc2:'FF8FAE', hero:'111830', soft:'262F55', bg:'1B2340', deco:'diagonal' },
+  sunset:   { mode:'light', acc:'E0592A', acc2:'F6A93B', hero:'3D1A0E', soft:'FDEEE4', deco:'diagonal' },
+  teal:     { mode:'light', acc:'0F7480', acc2:'2BB3A3', hero:'0B3B40', soft:'E3F3F4', deco:'circles' },
+  fresh:    { mode:'light', acc:'2F78C4', acc2:'8CC63F', hero:'1F3557', soft:'EEF5FB', deco:'corner' },
+  navy:     { mode:'light', acc:'1F4E9A', acc2:'5B8FD9', hero:'0F1F3D', soft:'E8EEF8', deco:'lines' },
+  mono:     { mode:'light', acc:'262626', acc2:'8C8C8C', hero:'111111', soft:'F1F1F1', deco:'lines' },
+};
+function deckPal(spec) {
+  const t = THEMES[spec.theme] || THEMES.violet, dark = t.mode === 'dark';
+  return { ...t, dark, bg: dark ? t.bg : 'FFFFFF', title: dark ? 'FFFFFF' : t.hero, body: dark ? 'E4E7F2' : '2A2A31', sub: dark ? 'A9B0CC' : '6B6A73', card: t.soft, cardText: dark ? 'FFFFFF' : t.hero };
+}
+// used by the Word export too
+const theme = spec => { const p = deckPal(spec); return { acc:p.acc, dark:p.hero, soft:p.mode === 'dark' ? 'EEF0F7' : p.soft, ink:'18181B', mute:'66656B' }; };
+const runs = t => String(t || '').split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x => /^\*\*[^*]+\*\*$/.test(x) ? { text:x.slice(2, -2), bold:true } : { text:x, bold:false });
+const SW = 13.333, SH = 7.5, SM = 0.75;
+const nameInitials = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('');
+
+function slideLayout(spec, sl, i) {
+  const P = deckPal(spec), L = sl.layout, p = `s${i}`, it = [];
+  const add = o => (it.push(o), o);
+  const text = o => add({ t:'text', align:'right', valign:'top', color:P.body, size:18, ...o });
+  const head = (x0 = SM, x1 = SW - SM) => {
+    text({ x:x0, y:0.42, w:x1 - x0, h:0.98, text:sl.title || '', size:30, bold:true, color:P.title, valign:'bottom', sel:`${p}.title`, name:'title' });
+    add({ t:'rect', x:x1 - 1.0, y:1.5, w:1.0, h:0.08, fill:P.acc, name:'bar' });
+    return 1.98;
+  };
+  const deco = () => {
+    if (P.deco === 'circles') { add({ t:'ellipse', x:-1.5, y:-2.0, w:4.3, h:4.3, fill:P.acc, alpha:0.07, name:'deco1' }); add({ t:'ellipse', x:1.0, y:-0.8, w:1.5, h:1.5, fill:P.acc2, alpha:0.16, name:'deco2' }); }
+    else if (P.deco === 'blobs') { add({ t:'ellipse', x:-0.9, y:-0.9, w:2.1, h:2.1, fill:P.acc, alpha:0.9, name:'deco1' }); add({ t:'ellipse', x:-0.3, y:-1.2, w:1.5, h:1.5, fill:P.acc2, alpha:0.75, name:'deco2' }); add({ t:'ellipse', x:SW - 0.7, y:SH - 0.7, w:1.3, h:1.3, fill:P.acc2, alpha:0.35, name:'deco3' }); }
+    else if (P.deco === 'diagonal') { add({ t:'para', x:-0.9, y:0, w:1.6, h:SH, fill:P.acc, alpha:P.dark ? 0.9 : 0.12, name:'deco1' }); add({ t:'para', x:0.35, y:0, w:0.35, h:SH, fill:P.acc2, alpha:P.dark ? 0.35 : 0.18, name:'deco2' }); }
+    else if (P.deco === 'corner') { add({ t:'ellipse', x:-0.7, y:-0.7, w:1.6, h:1.6, fill:P.acc2, name:'deco1' }); add({ t:'rect', x:0, y:SH - 0.12, w:SW, h:0.12, fill:P.acc, name:'deco2' }); }
+    else add({ t:'rect', x:SM, y:SH - 0.62, w:SW - 2 * SM, h:0.015, fill:P.sub, alpha:0.5, name:'deco1' });
+  };
+  const heroDeco = () => {
+    if (P.deco === 'diagonal') { add({ t:'para', x:-1.2, y:0, w:4.6, h:SH, fill:P.acc, alpha:0.85, name:'deco1' }); add({ t:'para', x:2.3, y:0, w:1.1, h:SH, fill:P.acc2, alpha:0.45, name:'deco2' }); }
+    else { add({ t:'ellipse', x:-2.3, y:2.3, w:7.2, h:7.2, fill:P.acc, alpha:0.55, name:'deco1' }); add({ t:'ellipse', x:1.6, y:4.7, w:3.4, h:3.4, fill:P.acc2, alpha:0.55, name:'deco2' }); add({ t:'ellipse', x:3.3, y:0.9, w:1.2, h:1.2, line:P.acc2, lineW:3, name:'deco3' }); }
+  };
+  const img = (id, x, y, w, h, extra = {}) => add({ t:'image', id, x, y, w, h, sel:`${p}.image`, name:'image', ...extra });
+  const bullets = (items, x, y, w, h, size, path = p) => text({ x, y, w, h, size, color:P.body, bullets:(items || []).map((b, j) => ({ text:b, sel:`${path}.b${j}` })) });
+  const foot = () => text({ x:SM, y:SH - 0.5, w:5, h:0.3, size:10, color:P.sub, align:'left', text:`${spec.title} · ${i + 1}` });
+  // right-to-left rows: the first item is on the right
+  const row = (n, gap, x0 = SM, x1 = SW - SM) => { const w = (x1 - x0 - gap * (n - 1)) / n; return Array.from({ length:n }, (_, j) => ({ x:x1 - w - (w + gap) * j, w })); };
+  let bg = P.bg;
+
+  if (L === 'title' || L === 'closing') {
+    bg = P.hero;
+    const big = L === 'title' ? 46 : 42;
+    if (sl.image) {
+      img(sl.image, 0, 0, SW * 0.5, SH);
+      add({ t:'ellipse', x:SW * 0.5 - 0.8, y:SH - 2.3, w:1.6, h:1.6, fill:P.acc, name:'deco1' });
+      add({ t:'rect', x:SW - SM - 1.2, y:2.35, w:1.2, h:0.09, fill:P.acc, name:'bar' });
+      text({ x:SW * 0.5 + 0.6, y:2.55, w:SW * 0.5 - 0.6 - SM, h:2.0, text:sl.title, size:big - 6, bold:true, color:'FFFFFF', sel:`${p}.title`, name:'title' });
+      if (sl.subtitle) text({ x:SW * 0.5 + 0.6, y:4.6, w:SW * 0.5 - 0.6 - SM, h:1.2, text:sl.subtitle, size:18, color:P.acc2, sel:`${p}.subtitle`, name:'subtitle' });
+    } else {
+      heroDeco();
+      add({ t:'rect', x:SW - SM - 1.3, y:2.3, w:1.3, h:0.1, fill:P.acc2, name:'bar' });
+      text({ x:SM + 3.6, y:2.5, w:SW - 2 * SM - 3.6, h:2.0, text:sl.title, size:big, bold:true, color:'FFFFFF', sel:`${p}.title`, name:'title' });
+      if (sl.subtitle) text({ x:SM + 3.6, y:4.55, w:SW - 2 * SM - 3.6, h:1.2, text:sl.subtitle, size:20, color:'DAD8F0', sel:`${p}.subtitle`, name:'subtitle' });
+    }
+  } else if (L === 'section') {
+    bg = P.dark ? P.hero : P.acc;
+    const num = sl.number || String(spec.slides.slice(0, i + 1).filter(x => x.layout === 'section').length).padStart(2, '0');
+    const x0 = sl.image ? SW * 0.45 + 0.6 : SM;
+    if (sl.image) img(sl.image, 0, 0, SW * 0.45, SH);
+    else add({ t:'ellipse', x:-1.8, y:-1.8, w:5.4, h:5.4, fill:P.dark ? P.acc : 'FFFFFF', alpha:P.dark ? 0.5 : 0.1, name:'deco1' });
+    text({ x:x0, y:0.9, w:SW - SM - x0, h:2.5, text:num, size:sl.image ? 110 : 140, bold:true, color:P.dark ? P.acc : 'FFFFFF', alpha:P.dark ? 1 : 0.35, sel:`${p}.number`, name:'number' });
+    text({ x:x0, y:3.45, w:SW - SM - x0, h:1.3, text:sl.title, size:40, bold:true, color:'FFFFFF', sel:`${p}.title`, name:'title' });
+    if (sl.subtitle) text({ x:x0, y:4.8, w:SW - SM - x0, h:1.0, text:sl.subtitle, size:18, color:'FFFFFF', alpha:0.85, sel:`${p}.subtitle`, name:'subtitle' });
+  } else if (L === 'image_full') {
+    bg = P.hero;
+    if (sl.image) img(sl.image, 0, 0, SW, SH);
+    add({ t:'rect', x:0, y:SH - 2.7, w:SW, h:2.7, fill:'000000', alpha:0.55, name:'shade' });
+    add({ t:'rect', x:SW - SM - 1.0, y:SH - 2.35, w:1.0, h:0.08, fill:P.acc2, name:'bar' });
+    text({ x:SM, y:SH - 2.2, w:SW - 2 * SM, h:1.1, text:sl.title, size:34, bold:true, color:'FFFFFF', valign:'middle', sel:`${p}.title`, name:'title' });
+    if (sl.subtitle) text({ x:SM, y:SH - 1.1, w:SW - 2 * SM, h:0.7, text:sl.subtitle, size:18, color:'FFFFFF', alpha:0.9, sel:`${p}.subtitle`, name:'subtitle' });
+  } else if (L === 'quote') {
+    bg = P.dark ? P.bg : P.soft;
+    if (sl.image) img(sl.image, SM + 0.2, 1.55, 4.3, 4.3, { round:true });
+    const x0 = sl.image ? SM + 5.2 : SM + 0.8;
+    text({ x:SW - SM - 1.7, y:0.45, w:1.7, h:2.0, text:'”', size:150, bold:true, color:P.acc, name:'mark' });
+    text({ x:x0, y:2.15, w:SW - SM - 0.6 - x0, h:2.9, text:sl.quote || sl.title, size:32, color:P.title, valign:'middle', sel:`${p}.quote`, name:'title' });
+    if (sl.by) text({ x:x0, y:5.2, w:SW - SM - 0.6 - x0, h:0.6, text:'— ' + sl.by, size:18, color:P.sub, sel:`${p}.by` });
+  } else {
+    deco();
+    if (L === 'bullets' && sl.image) {
+      img(sl.image, 0, 0, 5.2, SH);
+      const y = head(5.2 + 0.6);
+      bullets(sl.bullets, 5.8, y + 0.1, SW - SM - 5.8, SH - y - 0.9, 22);
+    } else if (L === 'bullets') {
+      const y = head();
+      bullets(sl.bullets, SM, y + 0.15, SW - 2 * SM, SH - y - 0.95, 24);
+    } else if (L === 'agenda') {
+      if (!sl.title) sl = { ...sl, title:'על מה נדבר' };
+      const y = head(), items = sl.items || [], two = items.length > 4, per = two ? Math.ceil(items.length / 2) : items.length;
+      const x0 = sl.image && !two ? SM + 4.2 : SM, x1 = SW - SM;
+      if (sl.image && !two) img(sl.image, SM, y, 3.6, SH - y - 0.9, { r:0.2 });
+      const cols = two ? row(2, 0.6, x0, x1) : [{ x:x0, w:x1 - x0 }];
+      const step = Math.min(1.12, (SH - y - 1.0) / per);
+      items.forEach((t, j) => {
+        const c = cols[two ? Math.floor(j / per) : 0], k = two ? j % per : j, yy = y + 0.1 + k * step, d = Math.min(0.82, step - 0.2);
+        add({ t:'ellipse', x:c.x + c.w - d, y:yy, w:d, h:d, fill:j % 2 ? P.acc2 : P.acc });
+        text({ x:c.x + c.w - d, y:yy, w:d, h:d, text:String(j + 1).padStart(2, '0'), size:16, bold:true, color:'FFFFFF', align:'center', valign:'middle' });
+        text({ x:c.x, y:yy, w:c.w - d - 0.3, h:d, text:t, size:21, color:P.title, valign:'middle', sel:`${p}.items.${j}` });
+      });
+    } else if (L === 'two_columns') {
+      const y = head();
+      row(2, 0.5).forEach((c, k) => {
+        const side = k ? 'left' : 'right', col = sl[side] || {}, h = SH - y - 0.85;
+        add({ t:'rect', x:c.x, y, w:c.w, h, fill:P.card, r:0.16 });
+        add({ t:'rect', x:c.x + c.w - 1.2 - 0.35, y:y + 0.35, w:1.2, h:0.07, fill:k ? P.acc2 : P.acc });
+        if (col.heading) text({ x:c.x + 0.35, y:y + 0.5, w:c.w - 0.7, h:0.7, text:col.heading, size:22, bold:true, color:P.cardText, sel:`${p}.${side}.heading` });
+        bullets(col.bullets, c.x + 0.35, y + 1.3, c.w - 0.7, h - 1.6, 18, `${p}.${side}`);
+      });
+    } else if (L === 'cards') {
+      const y = head(), cs = sl.cards || [], h = SH - y - 0.9;
+      row(Math.max(1, cs.length), 0.4).forEach((c, j) => {
+        const cd = cs[j]; if (!cd) return;
+        add({ t:'rect', x:c.x, y, w:c.w, h, fill:P.card, r:0.18 });
+        add({ t:'ellipse', x:c.x + c.w - 0.35 - 1.0, y:y + 0.4, w:1.0, h:1.0, fill:j % 2 ? P.acc2 : P.acc });
+        text({ x:c.x + c.w - 0.35 - 1.0, y:y + 0.4, w:1.0, h:1.0, text:cd.icon || '★', size:26, align:'center', valign:'middle', color:'FFFFFF', emoji:true, sel:`${p}.cards.${j}.icon` });
+        text({ x:c.x + 0.35, y:y + 1.65, w:c.w - 0.7, h:0.7, text:cd.heading, size:20, bold:true, color:P.cardText, sel:`${p}.cards.${j}.heading` });
+        text({ x:c.x + 0.35, y:y + 2.4, w:c.w - 0.7, h:h - 2.7, text:cd.text, size:15, color:P.body, sel:`${p}.cards.${j}.text` });
+      });
+    } else if (L === 'steps') {
+      head(); const st = sl.steps || [], n = Math.max(1, st.length), seg = (SW - 2 * SM) / n, cx = j => SW - SM - seg / 2 - seg * j, d = 1.05;
+      if (n > 1) add({ t:'rect', x:cx(n - 1), y:3.02, w:cx(0) - cx(n - 1), h:0.07, fill:P.acc2, alpha:0.7 });
+      st.forEach((s, j) => {
+        add({ t:'ellipse', x:cx(j) - d / 2, y:3.05 - d / 2, w:d, h:d, fill:P.acc, line:P.bg, lineW:4 });
+        text({ x:cx(j) - d / 2, y:3.05 - d / 2, w:d, h:d, text:String(j + 1), size:26, bold:true, color:'FFFFFF', align:'center', valign:'middle' });
+        text({ x:cx(j) - seg / 2 + 0.12, y:3.85, w:seg - 0.24, h:0.65, text:s.heading, size:19, bold:true, color:P.title, align:'center', sel:`${p}.steps.${j}.heading` });
+        text({ x:cx(j) - seg / 2 + 0.12, y:4.5, w:seg - 0.24, h:1.9, text:s.text, size:14, color:P.body, align:'center', sel:`${p}.steps.${j}.text` });
+      });
+    } else if (L === 'timeline') {
+      head(); const ev = sl.events || [], n = Math.max(1, ev.length), seg = (SW - 2 * SM) / n, cx = j => SW - SM - seg / 2 - seg * j;
+      add({ t:'rect', x:SM, y:3.57, w:SW - 2 * SM, h:0.06, fill:P.acc, alpha:0.8 });
+      ev.forEach((e, j) => {
+        add({ t:'ellipse', x:cx(j) - 0.2, y:3.4, w:0.4, h:0.4, fill:j % 2 ? P.acc2 : P.acc, line:P.bg, lineW:3 });
+        text({ x:cx(j) - seg / 2 + 0.1, y:2.45, w:seg - 0.2, h:0.8, text:e.date, size:22, bold:true, color:P.acc, align:'center', valign:'bottom', sel:`${p}.events.${j}.date` });
+        text({ x:cx(j) - seg / 2 + 0.1, y:4.05, w:seg - 0.2, h:0.65, text:e.heading, size:17, bold:true, color:P.title, align:'center', sel:`${p}.events.${j}.heading` });
+        if (e.text) text({ x:cx(j) - seg / 2 + 0.1, y:4.7, w:seg - 0.2, h:1.5, text:e.text, size:13, color:P.body, align:'center', sel:`${p}.events.${j}.text` });
+      });
+    } else if (L === 'stats') {
+      const y = head(), ss = sl.stats || [], h = sl.text ? 2.9 : 3.4;
+      row(Math.max(1, ss.length), 0.4).forEach((c, j) => {
+        if (!ss[j]) return;
+        add({ t:'rect', x:c.x, y:y + 0.2, w:c.w, h, fill:P.card, r:0.18 });
+        add({ t:'rect', x:c.x + c.w / 2 - 0.4, y:y + 0.2, w:0.8, h:0.08, fill:j % 2 ? P.acc2 : P.acc });
+        text({ x:c.x + 0.2, y:y + 0.55, w:c.w - 0.4, h:1.5, text:ss[j].number, size:58, bold:true, color:j % 2 ? P.acc2 : P.acc, align:'center', valign:'middle', sel:`${p}.stats.${j}.number` });
+        text({ x:c.x + 0.25, y:y + 2.05, w:c.w - 0.5, h:h - 1.95, text:ss[j].label, size:17, color:P.body, align:'center', sel:`${p}.stats.${j}.label` });
+      });
+      if (sl.text) text({ x:SM, y:y + h + 0.45, w:SW - 2 * SM, h:0.8, text:sl.text, size:17, color:P.sub, align:'center', sel:`${p}.text` });
+    } else if (L === 'chart') {
+      const y = head(), side = sl.text ? 3.7 : 0;
+      if (sl.chart) add({ t:'chart', x:SM, y, w:SW - 2 * SM - side - (side ? 0.4 : 0), h:SH - y - 0.8, chart:sl.chart, sel:`${p}.chart`, P });
+      if (side) { add({ t:'rect', x:SW - SM - side, y:y + 0.2, w:side, h:2.6, fill:P.card, r:0.16 }); text({ x:SW - SM - side + 0.3, y:y + 0.45, w:side - 0.6, h:2.1, text:sl.text, size:18, color:P.cardText, valign:'middle', sel:`${p}.text` }); }
+    } else if (L === 'people') {
+      head(); const ps = sl.people || [], n = Math.max(1, ps.length), seg = (SW - 2 * SM) / n, d = Math.min(2.0, seg - 0.5);
+      ps.forEach((pe, j) => {
+        const cx = SW - SM - seg / 2 - seg * j, y = 2.3;
+        add({ t:'ellipse', x:cx - d / 2 - 0.08, y:y - 0.08, w:d + 0.16, h:d + 0.16, fill:j % 2 ? P.acc2 : P.acc });
+        if (pe.image) img(pe.image, cx - d / 2, y, d, d, { round:true, sel:`${p}.people.${j}.image`, name:undefined });
+        else { add({ t:'ellipse', x:cx - d / 2, y, w:d, h:d, fill:P.card }); text({ x:cx - d / 2, y, w:d, h:d, text:nameInitials(pe.name), size:Math.round(d * 16), bold:true, color:P.acc, align:'center', valign:'middle' }); }
+        text({ x:cx - seg / 2 + 0.1, y:y + d + 0.3, w:seg - 0.2, h:0.55, text:pe.name, size:19, bold:true, color:P.title, align:'center', sel:`${p}.people.${j}.name` });
+        text({ x:cx - seg / 2 + 0.1, y:y + d + 0.85, w:seg - 0.2, h:0.5, text:pe.role, size:14, color:P.sub, align:'center', sel:`${p}.people.${j}.role` });
+      });
+    } else if (L === 'table') {
+      const y = head();
+      add({ t:'table', x:SM, y, w:SW - 2 * SM, h:SH - y - 0.9, rows:sl.rows || [], sel:`${p}.table`, P });
+    }
+    foot();
+  }
+  return { bg, items:it, transition:sl.transition || spec.transition || 'none' };
+}
+
+/* ----- the real PowerPoint file ----- */
+function buildPptx(PptxGenJS, spec, imgs = {}) {
+  const P = deckPal(spec), p = new PptxGenJS();
+  p.layout = 'LAYOUT_WIDE'; p.rtlMode = true; p.title = spec.title; p.author = 'מועצת התלמידים · תכני חיפה';
+  const F = 'Arial', tr = a => a == null ? undefined : Math.round((1 - a) * 100), nm = n => n ? '!!' + n : undefined;
+  const CHART = { bar:p.ChartType.bar, line:p.ChartType.line, pie:p.ChartType.pie, doughnut:p.ChartType.doughnut };
+  spec.slides.forEach((sl, i) => {
+    const s = p.addSlide(), lay = slideLayout(spec, sl, i);
+    s.background = { color:lay.bg };
+    for (const o of lay.items) {
+      const box = { x:o.x, y:o.y, w:o.w, h:o.h, ...(o.name ? { objectName:nm(o.name) } : {}) };
+      if (o.t === 'rect' || o.t === 'ellipse' || o.t === 'para') {
+        s.addShape(o.t === 'ellipse' ? p.ShapeType.ellipse : o.t === 'para' ? p.ShapeType.parallelogram : o.r ? p.ShapeType.roundRect : p.ShapeType.rect, { ...box,
+          fill: o.fill ? { color:o.fill, transparency:tr(o.alpha) } : { type:'none' },
+          line: o.line ? { color:o.line, width:o.lineW || 2, transparency:o.fill ? 0 : tr(o.alpha) } : { type:'none' }, ...(o.r ? { rectRadius:o.r } : {}) });
+      } else if (o.t === 'text') {
+        const base = { fontFace:o.emoji ? 'Segoe UI Emoji' : F, rtlMode:true, lang:'he-IL' };
+        const parts = o.bullets
+          ? o.bullets.flatMap(b => runs(b.text).map((r, k, a) => ({ text:r.text, options:{ ...base, bold:r.bold, bullet:{ indent:24 }, breakLine:k === a.length - 1, paraSpaceAfter:14 } })))
+          : runs(o.text).map(r => ({ text:r.text, options:{ ...base, bold:r.bold || o.bold } }));
+        if (!parts.length) continue;
+        s.addText(parts, { ...box, ...base, fontSize:o.size, color:o.color, bold:o.bold, align:o.align, valign:o.valign, margin:0, fit:'shrink', transparency:tr(o.alpha) });
+      } else if (o.t === 'image') {
+        const d = imgs[o.id];
+        if (d) s.addImage({ ...box, data:d.replace(/^data:/, ''), sizing:{ type:'cover', w:o.w, h:o.h }, rounding:!!o.round });
+        else s.addShape(o.round ? p.ShapeType.ellipse : p.ShapeType.rect, { ...box, fill:{ color:P.soft }, line:{ type:'none' } });
+      } else if (o.t === 'chart') {
+        const c = o.chart, round = c.kind === 'pie' || c.kind === 'doughnut';
+        s.addChart(CHART[c.kind], c.series.map(se => ({ name:se.name, labels:c.labels, values:se.values })), { ...box,
+          chartColors: round ? c.labels.map((_, k) => CHART_COLORS(P)[k % 6]) : CHART_COLORS(P),
+          barDir:'col', barGapWidthPct:60, ...(round ? {} : { catAxisOrientation:'maxMin' }),
+          showLegend: round || c.series.length > 1, legendPos:'b', legendFontFace:F, legendFontSize:12, legendColor:P.body,
+          showValue: c.kind !== 'line', dataLabelColor: round ? 'FFFFFF' : P.body, dataLabelFontSize:12, dataLabelFontFace:F,
+          catAxisLabelColor:P.body, catAxisLabelFontFace:F, catAxisLabelFontSize:13, valAxisLabelColor:P.sub, valAxisLabelFontSize:11,
+          valGridLine:{ color:P.dark ? '3A4470' : 'E3E3E3', size:0.5 }, lineSize:3, lineDataSymbolSize:9, holeSize:58 });
+      } else if (o.t === 'table') {
+        const rows = o.rows.map((r, ri) => r.slice().reverse().map(c => ({ text:c, options:{ bold:ri === 0, color:ri === 0 ? 'FFFFFF' : P.body, fill:{ color:ri === 0 ? P.acc : ri % 2 ? P.bg : P.card } } })));
+        if (rows.length) s.addTable(rows, { x:o.x, y:o.y, w:o.w, fontFace:F, fontSize:16, align:'right', rtlMode:true, border:{ type:'solid', pt:0.5, color:P.dark ? '3A4470' : 'D9D9D9' }, margin:0.09, autoPage:false });
+      }
+    }
+    if (sl.notes) s.addNotes(sl.notes);
+  });
+  return p;
+}
+const CHART_COLORS = P => [P.acc, P.acc2, P.dark ? 'F2C14E' : P.hero, '3BB273', 'F2994A', P.sub];
+// Transitions are not part of the PowerPoint library, so they are written into each slide's XML afterwards
+const TRANSITION_XML = {
+  fade:'<p:transition spd="med"><p:fade/></p:transition>',
+  push:'<p:transition spd="med"><p:push dir="r"/></p:transition>',
+  wipe:'<p:transition spd="med"><p:wipe dir="r"/></p:transition>',
+  zoom:'<p:transition spd="med"><p:zoom/></p:transition>',
+  morph:'<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159"><p:transition spd="slow"><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>',
+};
+async function addTransitions(JSZip, buf, spec) {
+  const want = spec.slides.map(sl => sl.transition || spec.transition || 'none');
+  if (want.every(t => t === 'none')) return buf;
+  const zip = await JSZip.loadAsync(buf);
+  for (let i = 0; i < want.length; i++) {
+    const xml = TRANSITION_XML[want[i]], path = `ppt/slides/slide${i + 1}.xml`, f = zip.file(path);
+    if (!xml || !f) continue;
+    let s = (await f.async('string')).replace(/<p:transition[\s\S]*?<\/p:transition>|<mc:AlternateContent[\s\S]*?<\/mc:AlternateContent>/g, '');
+    s = s.includes('</p:clrMapOvr>') ? s.replace('</p:clrMapOvr>', '</p:clrMapOvr>' + xml) : s.replace('</p:cSld>', '</p:cSld>' + xml);
+    zip.file(path, s);
+  }
+  return zip.generateAsync({ type:'arraybuffer', compression:'DEFLATE' });
+}
+
+function buildDocx(D, spec) {
+  const T = theme(spec), F = { ascii:'Arial', hAnsi:'Arial', cs:'Arial', eastAsia:'Arial' };
+  // Word sizes Hebrew by the "complex script" settings, so every run sets both
+  const run = (r, o = {}) => new D.TextRun({ text:r.text, bold:r.bold || o.bold, boldComplexScript:r.bold || o.bold, size:o.size || 23, sizeComplexScript:o.size || 23, color:o.color, font:F, rightToLeft:true });
+  const para = (t, o = {}) => new D.Paragraph({ bidirectional:true, alignment:D.AlignmentType.START, spacing:{ after:o.after ?? 140, before:o.before || 0, line:300 }, heading:o.heading, ...(o.extra || {}),
+    children:runs(t).map(r => run(r, o)) });
+  const kids = [para(spec.title, { size:40, bold:true, color:T.dark, after:spec.subtitle ? 60 : 240 })];
+  if (spec.subtitle) kids.push(para(spec.subtitle, { size:24, color:T.mute, after:280 }));
+  let lists = 0;
+  for (const b of spec.blocks) {
+    if (b.type === 'h1') kids.push(para(b.text, { size:32, bold:true, color:T.dark, before:240, after:120, heading:D.HeadingLevel.HEADING_1 }));
+    else if (b.type === 'h2') kids.push(para(b.text, { size:28, bold:true, color:T.acc, before:200, after:100, heading:D.HeadingLevel.HEADING_2 }));
+    else if (b.type === 'h3') kids.push(para(b.text, { size:24, bold:true, color:T.ink, before:160, after:80, heading:D.HeadingLevel.HEADING_3 }));
+    else if (b.type === 'bullets') b.items.forEach(t => kids.push(para(t, { after:60, extra:{ bullet:{ level:0 } } })));
+    else if (b.type === 'numbered') { lists++; b.items.forEach(t => kids.push(para(t, { after:60, extra:{ numbering:{ reference:'num', level:0, instance:lists } } }))); }
+    else if (b.type === 'quote') kids.push(para(b.text, { color:T.mute, extra:{ indent:{ start:500 }, border:{ right:{ style:D.BorderStyle.SINGLE, size:18, color:T.acc, space:12 } } } }));
+    else if (b.type === 'note') kids.push(para(b.text, { extra:{ shading:{ type:D.ShadingType.CLEAR, fill:T.soft, color:'auto' }, border:{ right:{ style:D.BorderStyle.SINGLE, size:18, color:T.acc, space:8 } } } }));
+    else if (b.type === 'table' && b.rows.length) {
+      const n = Math.max(...b.rows.map(r => r.length));
+      kids.push(new D.Table({ visuallyRightToLeft:true, width:{ size:100, type:D.WidthType.PERCENTAGE },
+        rows:b.rows.map((r, ri) => new D.TableRow({ tableHeader:ri === 0, children:Array.from({ length:n }, (_, ci) => new D.TableCell({
+          shading:ri === 0 ? { type:D.ShadingType.CLEAR, fill:T.acc, color:'auto' } : ri % 2 ? undefined : { type:D.ShadingType.CLEAR, fill:T.soft, color:'auto' },
+          margins:{ top:60, bottom:60, left:100, right:100 },
+          children:[para(r[ci] || '', { after:0, bold:ri === 0, color:ri === 0 ? 'FFFFFF' : undefined })] })) })) }));
+      kids.push(para('', { after:120 }));
+    } else kids.push(para(b.text));
+  }
+  return new D.Document({
+    creator:'מועצת התלמידים · תכני חיפה', title:spec.title,
+    styles:{ default:{ document:{ run:{ font:F, size:23, sizeComplexScript:23, rightToLeft:true }, paragraph:{ bidirectional:true } } } },
+    numbering:{ config:[{ reference:'num', levels:[{ level:0, format:D.LevelFormat.DECIMAL, text:'%1.', alignment:D.AlignmentType.START, style:{ paragraph:{ indent:{ start:500, hanging:300 } } } }] }] },
+    sections:[{ properties:{ page:{ margin:{ top:1200, bottom:1200, left:1300, right:1300 } } }, children:kids }],
+  });
+}
+
+/* ----- files in the chat: cards, live preview, click-to-comment, download ----- */
+const FILES = {};                                   // id -> { id, kind, title, version, spec }
+const loadingFiles = new Set();
+async function getFile(id, force) {
+  if (FILES[id] && !force) return FILES[id];
+  if (loadingFiles.has(id) && !force) return null;
+  loadingFiles.add(id);
+  try { FILES[id] = await api('/api/ai/file', { id }); return FILES[id]; }
+  catch { return null; } finally { loadingFiles.delete(id); }
+}
+const hex = c => '#' + c;
+const KIND = { deck:{ n:'מצגת', unit:'שקפים', ext:'pptx', ico:'board' }, doc:{ n:'מסמך', unit:'חלקים', ext:'docx', ico:'file' } };
+const inlineMd = t => runs(t).map(r => r.bold ? `<b>${esc(r.text)}</b>` : esc(r.text)).join('');
+const S = (path, html, tag = 'div', cls = '') => `<${tag} class="${cls}" data-sel="${path}">${html}</${tag}>`;
+
+/* ----- slides in the browser: the same layout the PowerPoint file gets ----- */
+const pctX = v => (v / SW * 100).toFixed(3) + '%', pctY = v => (v / SH * 100).toFixed(3) + '%';
+const cq = pt => (pt / 9.6).toFixed(3) + 'cqw', cqIn = inch => (inch / SW * 100).toFixed(3) + 'cqw';
+const rgba = (h, a = 1) => a >= 1 ? '#' + h : `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
+const imgSrc = (F, id) => { const i = F.images?.[id]; return i ? (i.src.startsWith('http') ? i.src : CONFIG.api + i.src) : ''; };
+const VALIGN = { top:'flex-start', middle:'center', bottom:'flex-end' };
+function slideHtml(F, i, mini) {
+  const spec = F.spec, lay = slideLayout(spec, spec.slides[i], i);
+  return `<div class="sl" style="background:#${lay.bg}"${mini ? '' : ` data-sel="s${i}"`}>${lay.items.map(o => itemHtml(o, F, mini)).join('')}</div>`;
+}
+function itemHtml(o, F, mini) {
+  const box = `left:${pctX(o.x)};top:${pctY(o.y)};width:${pctX(o.w)};height:${pctY(o.h)}`;
+  const nm = o.name ? ` data-name="${o.name}"` : '', sel = o.sel && !mini ? ` data-sel="${o.sel}"` : '';
+  if (o.t === 'rect' || o.t === 'ellipse' || o.t === 'para')
+    return `<i class="sh ${o.t}" style="${box};background:${o.fill ? rgba(o.fill, o.alpha ?? 1) : 'transparent'};${o.line ? `border:${cq(o.lineW || 2)} solid ${rgba(o.line, o.fill ? 1 : (o.alpha ?? 1))};` : ''}${o.r ? `border-radius:${cqIn(o.r)}` : ''}"${nm}></i>`;
+  if (o.t === 'text') {
+    const body = o.bullets ? `<ul>${o.bullets.map(b => `<li${mini ? '' : ` data-sel="${b.sel}"`}>${inlineMd(b.text)}</li>`).join('')}</ul>` : `<span>${inlineMd(o.text)}</span>`;
+    return `<div class="tx${o.emoji ? ' emo' : ''}" data-fit="${o.size}" style="${box};font-size:${cq(o.size)};color:${rgba(o.color, o.alpha ?? 1)};font-weight:${o.bold ? 700 : 400};text-align:${o.align};justify-content:${VALIGN[o.valign]}"${sel}${nm}>${body}</div>`;
+  }
+  if (o.t === 'image') {
+    const src = imgSrc(F, o.id);
+    return `<div class="im${o.round ? ' round' : ''}" style="${box};${o.r ? `border-radius:${cqIn(o.r)};` : ''}"${sel}${nm}>${src ? `<img src="${esc(src)}" alt="" loading="lazy" draggable="false">` : ''}</div>`;
+  }
+  if (o.t === 'chart') return `<div class="chx" style="${box}"${sel}>${chartSvg(o.chart, o.P, o.w, o.h)}</div>`;
+  if (o.t === 'table') {
+    const P = o.P;
+    return `<div class="tbx" style="${box};font-size:${cq(16)}"${sel}><table style="--b:${rgba(P.dark ? '3A4470' : 'D9D9D9')}">${o.rows.map((r, ri) => `<tr>${r.map(c => ri ? `<td style="color:#${P.body};background:#${ri % 2 ? P.bg : P.card}">${esc(c)}</td>` : `<th style="background:#${P.acc}">${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;
+  }
+  return '';
+}
+// Shrink text that does not fit its box, like PowerPoint's "shrink text on overflow"
+function fitText(root) {
+  root?.querySelectorAll('.tx[data-fit]').forEach(el => {
+    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) return;
+    const base = +el.dataset.fit;
+    for (let k = 0.92; k > 0.45; k -= 0.08) { el.style.fontSize = cq(base * k); if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) break; }
+  });
+}
+// Charts as SVG, in inches × 100, so they scale with the slide
+function chartSvg(c, P, wIn, hIn) {
+  const W = wIn * 100, H = hIn * 100, u = pt => pt * 100 / 72, cols = CHART_COLORS(P);
+  const T = (x, y, s, fill, anchor = 'middle', extra = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${u(s).toFixed(1)}" fill="#${fill}" text-anchor="${anchor}" ${extra}>`;
+  if (c.kind === 'pie' || c.kind === 'doughnut') {
+    const vals = c.series[0].values, tot = vals.reduce((a, b) => a + Math.max(0, b), 0) || 1, cx = W / 2, cy = (H - 60) / 2, R = Math.min(W, H - 60) / 2 - 10, r0 = c.kind === 'doughnut' ? R * 0.58 : 0;
+    let a = -Math.PI / 2, out = '';
+    vals.forEach((v, k) => {
+      const a2 = a + Math.max(0, v) / tot * Math.PI * 2, lg = a2 - a > Math.PI ? 1 : 0, pt = (rr, aa) => `${(cx + rr * Math.cos(aa)).toFixed(1)} ${(cy + rr * Math.sin(aa)).toFixed(1)}`;
+      out += r0 ? `<path d="M${pt(R, a)} A${R} ${R} 0 ${lg} 1 ${pt(R, a2)} L${pt(r0, a2)} A${r0} ${r0} 0 ${lg} 0 ${pt(r0, a)} Z" fill="#${cols[k % 6]}"/>` : `<path d="M${cx} ${cy} L${pt(R, a)} A${R} ${R} 0 ${lg} 1 ${pt(R, a2)} Z" fill="#${cols[k % 6]}"/>`;
+      const m = (a + a2) / 2, lr = r0 ? (R + r0) / 2 : R * 0.62;
+      if (v / tot > 0.04) out += T(cx + lr * Math.cos(m), cy + lr * Math.sin(m) + u(5), 13, 'FFFFFF') + `${v}</text>`;
+      a = a2;
+    });
+    const lw = W / c.labels.length;
+    c.labels.forEach((l, k) => { const x = W - lw * k - lw / 2; out += `<rect x="${x + 40}" y="${H - 38}" width="14" height="14" rx="3" fill="#${cols[k % 6]}"/>` + T(x + 32, H - 26, 12, P.body, 'end') + `${esc(l)}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" font-family="Arial">${out}</svg>`;
+  }
+  const all = c.series.flatMap(s => s.values), mx = Math.max(0, ...all), mn = Math.min(0, ...all);
+  const step = (() => { const raw = (mx - mn) / 5 || 1, p10 = 10 ** Math.floor(Math.log10(raw)), n = raw / p10; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p10; })();
+  const top = Math.ceil(mx / step) * step || step, bot = Math.floor(mn / step) * step;
+  const legend = c.series.length > 1, L = 20, R = W - 80, Tp = 30, B = H - (legend ? 95 : 60), y = v => B - (v - bot) / (top - bot) * (B - Tp);
+  const n = c.labels.length, band = (R - L) / n, cx = k => R - band * k - band / 2;   // first label on the right
+  let out = '';
+  for (let v = bot; v <= top + 1e-9; v += step) out += `<line x1="${L}" x2="${R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#${P.dark ? '3A4470' : 'E3E3E3'}" stroke-width="1"/>` + T(R + 12, y(v) + u(4), 11, P.sub, 'start') + `${+v.toFixed(2)}</text>`;
+  c.labels.forEach((l, k) => { out += T(cx(k), B + u(18), 13, P.body) + `${esc(l)}</text>`; });
+  if (c.kind === 'bar') {
+    const ns = c.series.length, gw = band * 0.62, bw = gw / ns;
+    c.series.forEach((s, j) => s.values.forEach((v, k) => {
+      const x = cx(k) + gw / 2 - bw * (j + 1), y0 = y(Math.max(0, v)), h = Math.abs(y(v) - y(0)), col = ns === 1 ? cols[k % 6] : cols[j % 6];
+      out += `<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="#${col}" rx="3"/>` + T(x + bw / 2 - 2, y0 - 8, 12, P.body) + `${v}</text>`;
+    }));
+  } else {
+    c.series.forEach((s, j) => {
+      const pts = s.values.map((v, k) => `${cx(k).toFixed(1)},${y(v).toFixed(1)}`);
+      out += `<polyline points="${pts.join(' ')}" fill="none" stroke="#${cols[j % 6]}" stroke-width="5" stroke-linejoin="round"/>` + s.values.map((v, k) => `<circle cx="${cx(k).toFixed(1)}" cy="${y(v).toFixed(1)}" r="8" fill="#${cols[j % 6]}"/>`).join('');
+    });
+  }
+  if (legend) { const lw = (R - L) / c.series.length; c.series.forEach((s, j) => { const x = R - lw * j - lw / 2; out += `<rect x="${x + 40}" y="${H - 40}" width="14" height="14" rx="3" fill="#${cols[j % 6]}"/>` + T(x + 32, H - 28, 12, P.body, 'end') + `${esc(s.name)}</text>`; }); }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" font-family="Arial">${out}</svg>`;
+}
+
+/* ----- present mode: full screen, with the deck's transitions ----- */
+const SHOW = { id:null, i:0, busy:false };
+function present(id, start = 0) {
+  const F = FILES[id]; if (!F || F.kind !== 'deck') return;
+  SHOW.id = id; SHOW.i = start;
+  const el = document.createElement('div'); el.id = 'show'; el.className = 'show'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'הצגת המצגת');
+  el.innerHTML = `<div class="show-stage" id="showStage"></div>
+    <div class="show-bar"><button class="ibtn" data-act="showGo" data-d="-1" aria-label="השקף הקודם">${ico('chevR')}</button><span id="showN"></span><button class="ibtn" data-act="showGo" data-d="1" aria-label="השקף הבא">${ico('chevL')}</button><button class="ibtn" data-act="showEnd" aria-label="יציאה מההצגה">${ico('x')}</button></div>`;
+  document.body.append(el);
+  el.requestFullscreen?.().catch(() => {});
+  showSlide(start, 0);
+}
+function showSlide(i, dir) {
+  const F = FILES[SHOW.id], stage = $('#showStage'); if (!F || !stage) return;
+  const n = F.spec.slides.length; if (i < 0 || i >= n || SHOW.busy) return;
+  const old = stage.querySelector('.show-slide'), nu = document.createElement('div');
+  nu.className = 'show-slide'; nu.innerHTML = slideHtml(F, i, true);
+  stage.append(nu); fitText(nu); SHOW.i = i;
+  $('#showN').textContent = `${i + 1} מתוך ${n}`;
+  if (!old) return;
+  const kind = dir > 0 ? slideLayout(F.spec, F.spec.slides[i], i).transition : slideLayout(F.spec, F.spec.slides[i + 1] || F.spec.slides[i], i).transition;
+  const done = () => { old.remove(); SHOW.busy = false; };
+  if (kind === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  SHOW.busy = true;
+  const opt = { duration:kind === 'morph' ? 900 : 550, easing:'cubic-bezier(.4,0,.2,1)', fill:'both' }, back = dir < 0;
+  if (kind === 'fade') { nu.animate([{ opacity:0 }, { opacity:1 }], opt).finished.then(done); return; }
+  if (kind === 'push') { const s = back ? 1 : -1; old.animate([{ transform:'none' }, { transform:`translateX(${-s * 100}%)` }], opt); nu.animate([{ transform:`translateX(${s * 100}%)` }, { transform:'none' }], opt).finished.then(done); return; }
+  if (kind === 'wipe') { nu.animate([{ clipPath:back ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath:'inset(0 0 0 0)' }], opt).finished.then(done); return; }
+  if (kind === 'zoom') { nu.animate([{ transform:'scale(.6)', opacity:0 }, { transform:'none', opacity:1 }], opt).finished.then(done); return; }
+  // morph: shapes with the same role glide from their old place to the new one; the rest fades
+  const from = {}; old.querySelectorAll('[data-name]').forEach(e => from[e.dataset.name] = e.getBoundingClientRect());
+  const ob = old.querySelector('.sl').style.background, ns = nu.querySelector('.sl');
+  ns.animate([{ background:ob }, { background:ns.style.background }], opt);
+  old.animate([{ opacity:1 }, { opacity:0 }], { ...opt, duration:450 });
+  nu.querySelectorAll('.sl > *').forEach(e => {
+    const a = from[e.dataset.name], b = e.getBoundingClientRect();
+    if (a && b.width && b.height) e.animate([{ transform:`translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`, transformOrigin:'0 0' }, { transform:'none', transformOrigin:'0 0' }], opt);
+    else e.animate([{ opacity:0 }, { opacity:0, offset:0.35 }, { opacity:1 }], opt);
+  });
+  setTimeout(done, opt.duration + 30);
+}
+const endShow = () => { $('#show')?.remove(); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); SHOW.id = null; };
+document.addEventListener('keydown', e => {
+  if (!SHOW.id) return;
+  const next = ['ArrowLeft', 'PageDown', ' ', 'Enter'].includes(e.key), prev = ['ArrowRight', 'PageUp', 'Backspace'].includes(e.key);
+  if (next || prev) { e.preventDefault(); showSlide(SHOW.i + (next ? 1 : -1), next ? 1 : -1); }
+  if (e.key === 'Escape') endShow();
+});
+document.addEventListener('click', e => {
+  const st = e.target.closest('#showStage'); if (!st) return;
+  const r = st.getBoundingClientRect(), left = e.clientX < r.left + r.width / 2;   // Hebrew: the left side goes forward
+  showSlide(SHOW.i + (left ? 1 : -1), left ? 1 : -1);
+});
+let touchX = null;
+document.addEventListener('touchstart', e => { if (SHOW.id) touchX = e.touches[0].clientX; }, { passive:true });
+document.addEventListener('touchend', e => { if (!SHOW.id || touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null; if (Math.abs(dx) > 40) showSlide(SHOW.i + (dx > 0 ? 1 : -1), dx > 0 ? 1 : -1); });
+Object.assign(ACT, { showGo: b => showSlide(SHOW.i + +b.dataset.d, +b.dataset.d), showEnd: () => endShow(), fpShow: b => present(b.dataset.id, 0) });
+
+// images for the download: fetched once and kept as data
+async function imageData(F) {
+  const out = {};
+  await Promise.all(Object.keys(F.images || {}).map(async id => {
+    try { const b = await (await fetch(imgSrc(F, id))).blob(); out[id] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); } catch {}
+  }));
+  return out;
+}
+
+function docHtml(spec) {
+  const T = theme(spec);
+  let html = `<h1 class="d-t" data-sel="title">${inlineMd(spec.title)}</h1>${spec.subtitle ? `<p class="d-sub" data-sel="subtitle">${inlineMd(spec.subtitle)}</p>` : ''}`;
+  spec.blocks.forEach((b, i) => {
+    const p = `b${i}`;
+    if (/^h[123]$/.test(b.type)) html += S(p, inlineMd(b.text), b.type === 'h1' ? 'h2' : b.type === 'h2' ? 'h3' : 'h4');
+    else if (b.type === 'bullets' || b.type === 'numbered') html += `<${b.type === 'bullets' ? 'ul' : 'ol'} data-sel="${p}">${b.items.map((t, j) => S(`${p}.i${j}`, inlineMd(t), 'li')).join('')}</${b.type === 'bullets' ? 'ul' : 'ol'}>`;
+    else if (b.type === 'table') html += S(p, `<table>${b.rows.map((r, ri) => `<tr>${r.map(c => ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`, 'div', 'd-table');
+    else if (b.type === 'quote') html += S(p, inlineMd(b.text), 'blockquote');
+    else if (b.type === 'note') html += S(p, inlineMd(b.text), 'p', 'd-note');
+    else html += S(p, inlineMd(b.text), 'p');
+  });
+  return `<article class="dpage" style="--a:${hex(T.acc)};--d:${hex(T.dark)};--s:${hex(T.soft)};--m:${hex(T.mute)}">${html}</article>`;
+}
+// A readable name for the part the member clicked, sent to Claude with the comment
+function selLabel(f, path) {
+  if (f.kind === 'deck') {
+    const m = path.match(/^s(\d+)(?:\.(.+))?$/); if (!m) return 'המצגת';
+    const n = `שקף ${+m[1] + 1}`, part = m[2]; if (!part) return n;
+    const k = part.match(/^(items|cards|steps|events|stats|people)\.(\d+)(?:\.(\w+))?$/);
+    const W = { title:'כותרת', subtitle:'כותרת משנה', number:'המספר', quote:'הציטוט', by:'שם הדובר', text:'הטקסט', chart:'הגרף', table:'הטבלה', image:'התמונה', icon:'האייקון', heading:'הכותרת', date:'התאריך', label:'הכיתוב', name:'השם', role:'התפקיד' };
+    if (k) return `${n} · ${{ items:'נושא', cards:'כרטיס', steps:'שלב', events:'אירוע', stats:'נתון', people:'אדם' }[k[1]]} ${+k[2] + 1}${k[3] ? ' · ' + (W[k[3]] || k[3]) : ''}`;
+    const b = part.match(/^(?:(right|left)\.)?b(\d+)$/);
+    if (b) return `${n} · נקודה ${+b[2] + 1}${b[1] ? (b[1] === 'right' ? ' בעמודה הימנית' : ' בעמודה השמאלית') : ''}`;
+    if (/^(right|left)\.heading$/.test(part)) return `${n} · כותרת העמודה ${part.startsWith('right') ? 'הימנית' : 'השמאלית'}`;
+    return `${n} · ${W[part] || part}`;
+  }
+  if (path === 'title') return 'כותרת המסמך';
+  if (path === 'subtitle') return 'כותרת המשנה';
+  const m = path.match(/^b(\d+)(?:\.i(\d+))?$/); if (!m) return 'המסמך';
+  const bl = f.spec.blocks[+m[1]];
+  if (m[2] != null) return `פריט ${+m[2] + 1} ברשימה`;
+  return { h1:'כותרת', h2:'כותרת משנה', h3:'כותרת קטנה', p:'פסקה', bullets:'רשימה', numbered:'רשימה ממוספרת', table:'טבלה', quote:'ציטוט', note:'הערה' }[bl?.type] || 'חלק';
+}
+
+function fileCard(a) {
+  const f = a.file, F = FILES[f.id], K = KIND[f.kind] || KIND.doc;
+  if (!F) getFile(f.id).then(x => x && paintChat());
+  const thumb = F ? (F.kind === 'deck' ? `<div class="fthumb">${slideHtml(F, 0, true)}</div>` : `<div class="fthumb doc"><b>${esc(F.title)}</b><i></i><i></i><i></i></div>`) : `<div class="fthumb">${ico(K.ico)}</div>`;
+  const latest = !F || F.version === f.version;
+  return `<div class="fcard"><button class="fcard-open" data-act="fpOpen" data-id="${esc(f.id)}" aria-label="פתיחת ${esc(f.title)}">${thumb}
+      <span class="fmeta"><b>${esc(f.title)}</b><small>${K.n}${f.count ? ` · ${f.count} ${K.unit}` : ''}${f.version > 1 ? ` · גרסה ${f.version}` : ''}${latest ? '' : ' · יש גרסה חדשה יותר'}</small></span></button>
+    <button class="btn sm ghost" data-act="fpDown" data-id="${esc(f.id)}">${ico('download')}הורדה</button></div>`;
+}
+function creatingCard(a) {
+  const K = KIND[a.creating] || KIND.deck;
+  return `<div class="fcard creating" role="status"><div class="fthumb shimmer">${ico(K.ico)}</div>
+    <span class="fmeta"><b>${a.editing ? 'מעדכן את הקובץ…' : a.creating === 'doc' ? 'יוצר את המסמך…' : 'יוצר את המצגת…'}</b><small>${a.n ? `${a.creating === 'doc' ? 'חלק' : 'שקף'} ${a.n}` : 'מתכנן את המבנה'}</small><span class="fbar"><i></i></span></span></div>`;
+}
+
+/* preview panel */
+const FP = { id:null, sel:null, note:'' };
+function panelHtml() {
+  const F = FILES[FP.id];
+  if (!F) return `<aside class="fp" id="fp"><div class="fp-head"><b>טוען…</b><button class="ibtn sm" data-act="fpClose" aria-label="סגירה">${ico('x')}</button></div><div class="fp-body"><span class="spin" style="margin:40px auto"></span></div></aside>`;
+  const K = KIND[F.kind], sel = FP.sel;
+  return `<aside class="fp" id="fp" aria-label="תצוגה מקדימה: ${esc(F.title)}">
+    <div class="fp-head"><span class="fp-ic">${ico(K.ico)}</span><div class="fp-t"><b>${esc(F.title)}</b><small>${K.n} · גרסה ${F.version}</small></div>
+      ${F.kind === 'deck' ? `<button class="btn sm ghost" data-act="fpShow" data-id="${esc(F.id)}">${ico('play')}הצגה</button>` : ''}
+      <button class="btn sm" data-act="fpDown" data-id="${esc(F.id)}">${ico('download')}הורדה</button>
+      <button class="ibtn sm" data-act="fpClose" aria-label="סגירת התצוגה">${ico('x')}</button></div>
+    <p class="fp-hint">אפשר ללחוץ על כל חלק כדי להעיר עליו, ו־Claude ישנה רק אותו.</p>
+    <div class="fp-body ${F.kind}" id="fpBody">${F.kind === 'deck' ? F.spec.slides.map((sl, i) => `<div class="fp-sl"><span class="fp-n">${i + 1}</span>${slideHtml(F, i)}</div>`).join('') : docHtml(F.spec)}</div>
+    <form class="fp-foot" data-form="fpNote">
+      ${sel ? `<div class="fp-chip">${ico('edit')}<span>${esc(selLabel(F, sel.path))}${sel.text ? `: „${esc(sel.text.slice(0, 60))}${sel.text.length > 60 ? '…' : ''}“` : ''}</span><button type="button" class="ibtn sm" data-act="fpUnsel" aria-label="ביטול הבחירה">${ico('x')}</button></div>` : ''}
+      <div class="fp-in"><textarea id="fpNote" rows="1" placeholder="${sel ? 'מה לשנות בחלק הזה?' : 'בקשת שינוי לכל הקובץ, או לחיצה על חלק מסוים'}" aria-label="הערה ל־Claude">${esc(FP.note)}</textarea>
+      <button class="cl-send" type="submit" aria-label="שליחת ההערה" ${CH.busy ? 'disabled' : ''}>${ico('up')}</button></div>
+    </form></aside>`;
+}
+function openPanel(id) { FP.id = id; FP.sel = null; FP.note = ''; paintChat(); if (!FILES[id]) getFile(id).then(() => paintChat()); setTimeout(() => $('#fpNote')?.focus({ preventScroll:true }), 50); }
+document.addEventListener('click', e => {
+  const el = e.target.closest('#fpBody [data-sel]'); if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  FP.sel = { path:el.dataset.sel, text:el.textContent.replace(/\s+/g, ' ').trim() };
+  const keep = $('#fpBody')?.scrollTop; paintChat(); const b = $('#fpBody'); if (b) b.scrollTop = keep;
+  $('#fpNote')?.focus({ preventScroll:true });
+}, true);
+document.addEventListener('input', e => { if (e.target.id === 'fpNote') { FP.note = e.target.value; grow(e.target); } });
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'fpNote' || e.key !== 'Enter' || e.shiftKey || e.isComposing || matchMedia('(pointer:coarse)').matches) return;
+  e.preventDefault(); e.target.form.requestSubmit();
+});
+document.addEventListener('submit', e => {
+  if (!e.target.closest('[data-form="fpNote"]')) return;
+  e.preventDefault();
+  const F = FILES[FP.id], note = FP.note.trim(); if (!F || !note || CH.busy) return;
+  const where = FP.sel ? `, ${selLabel(F, FP.sel.path)}: "${FP.sel.text.slice(0, 160)}"` : '';
+  FP.sel = null; FP.note = '';
+  sendAI(`[הערה על "${F.title}" (${F.id})${where}] ${note}`);
+});
+// a comment from the preview shows in the chat as a small chip with the request
+const NOTE_RE = /^\[הערה על "(.+?)" \((f[^)]+)\)(?:, (.+?): "([\s\S]*?)")?\] ([\s\S]*)$/;
+function userMsgHtml(m) {
+  const n = m.text.match(NOTE_RE);
+  const imgs = (m.images || []).length ? `<div class="cm-imgs">${m.images.map(src => `<img src="${src}" alt="צילום מסך">`).join('')}</div>` : '';
+  if (!n) return `<div class="cm u">${imgs}${esc(m.text)}</div>`;
+  return `<div class="cm u"><button class="note-chip" data-act="fpOpen" data-id="${esc(n[2])}">${ico('edit')}<span>${esc(n[1])}${n[3] ? ' · ' + esc(n[3]) : ''}</span></button>${esc(n[5])}</div>`;
+}
+
+/* downloads: the real files are built here in the browser */
+const loaded = {};
+const loadScript = src => loaded[src] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; no(new Error('load')); }; document.head.append(s); });
+const LIBS = { deck:'https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js', doc:'https://cdn.jsdelivr.net/npm/docx@9.18.0/dist/index.iife.js' };
+const fileName = t => (String(t || 'קובץ').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'קובץ');
+async function download(id) {
+  const F = FILES[id] || await getFile(id); if (!F) return toast('לא הצלחתי לטעון את הקובץ');
+  toast(F.kind === 'deck' ? 'מכין את קובץ ה־PowerPoint…' : 'מכין את קובץ ה־Word…');
+  try {
+    await loadScript(LIBS[F.kind]);
+    let blob;
+    if (F.kind === 'deck') {
+      const buf = await buildPptx(window.PptxGenJS, F.spec, await imageData(F)).write({ outputType:'arraybuffer' });
+      blob = new Blob([await addTransitions(window.JSZip, buf, F.spec)], { type:'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+    } else blob = await window.docx.Packer.toBlob(buildDocx(window.docx, F.spec));
+    {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(F.title) + (F.kind === 'deck' ? '.pptx' : '.docx'); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  } catch { toast('ההורדה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.'); }
+}
+
+/* screenshots: attach, paste or drop images; they are made smaller here before sending */
+CH.att = [];
+async function shrink(file, max, q) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+async function addImages(files) {
+  const imgs = [...files].filter(f => /^image\//.test(f.type));
+  if (!imgs.length) return;
+  for (const f of imgs) {
+    if (CH.att.length >= 4) { toast('אפשר לצרף עד 4 תמונות בהודעה'); break; }
+    try { CH.att.push({ full: await shrink(f, 1600, 0.85), thumb: await shrink(f, 360, 0.72) }); }
+    catch { toast('לא הצלחתי לקרוא את התמונה'); }
+  }
+  paintChat(); $('#clIn')?.focus();
+}
+document.addEventListener('change', e => { if (e.target.id === 'clFile') { addImages(e.target.files); e.target.value = ''; } });
+document.addEventListener('paste', e => {
+  if (page !== 'ai' || aiTab !== 'chat' || !e.clipboardData) return;
+  const files = [...e.clipboardData.files].filter(f => /^image\//.test(f.type));
+  if (files.length) { e.preventDefault(); addImages(files); }
+});
+document.addEventListener('dragover', e => { if (e.target.closest?.('#cl') && [...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); $('#cl').classList.add('drop'); } });
+document.addEventListener('dragleave', e => { if (e.target.id === 'cl' || !e.relatedTarget) $('#cl')?.classList.remove('drop'); });
+document.addEventListener('drop', e => { if (!e.target.closest?.('#cl')) return; e.preventDefault(); $('#cl').classList.remove('drop'); addImages(e.dataTransfer.files); });
+
+Object.assign(ACT, {
+  fpOpen: b => openPanel(b.dataset.id),
+  fpClose: () => { FP.id = null; FP.sel = null; paintChat(); },
+  fpUnsel: () => { FP.sel = null; paintChat(); },
+  fpDown: b => download(b.dataset.id),
+  aiAttach: () => $('#clFile')?.click(),
+  aiUnatt: b => { CH.att.splice(+b.dataset.i, 1); paintChat(); },
 });
 
 /* ===================== timetable ===================== */

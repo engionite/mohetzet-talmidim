@@ -492,6 +492,10 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 .cl-att-i button svg{width:12px;height:12px}
 .cl-clip{border:0;background:none;color:var(--mute)}.cl-clip:hover{color:var(--ink);background:var(--bg2)}
 .cl.drop .cl-box{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.cl-doc{display:flex;align-items:center;gap:6px;max-width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;font-size:13px}
+.cl-doc>svg{width:16px;height:16px;flex:none;color:var(--acc)}.cl-doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-doc small{color:var(--mute);white-space:nowrap}
+.cl-doc button{border:0;background:none;color:inherit;cursor:pointer;padding:4px;display:grid;flex:none}.cl-doc button svg{width:13px;height:13px}
+.cm-docs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.cm-docs .cl-doc{background:var(--bg);padding:5px 10px}
 .cm-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.cm-imgs img{max-width:180px;max-height:140px;border-radius:10px;border:1px solid var(--line);display:block}
 .note-chip{display:flex;align-items:center;gap:6px;border:0;background:var(--acc-soft);color:var(--acc);font:inherit;font-size:12.5px;padding:3px 9px;border-radius:7px;margin-bottom:6px;cursor:pointer;max-width:100%}
 .note-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.note-chip svg{width:13px;height:13px;flex:none}
@@ -645,8 +649,8 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
    the server allows that person to see.
    ===================================================================== */
 const CONFIG = {
-  school: 'תכני חיפה',
-  schoolFull: 'תכני חיפה · המכללה הטכנולוגית לחיל האוויר',
+  school: 'טכני חיפה',
+  schoolFull: 'טכני חיפה · המכללה הטכנולוגית לחיל האוויר',
   maxAbsences: 3,
   api: 'https://council-timetable.milestonesmp.workers.dev',             // login, members, votes, ...
   timetableApi: 'https://council-timetable.milestonesmp.workers.dev',    // Shahaf timetable
@@ -1800,13 +1804,14 @@ function chatUI() {
   const list = (DB.aiChats || []).map(c => `<div class="cl-item${c.id === CH.id ? ' on' : ''}">
       <button class="cl-open" data-act="aiOpen" data-id="${esc(c.id)}" title="${esc(c.title)}"><span>${esc(c.title)}</span></button>
       <button class="ibtn sm cl-x" data-act="aiMenu" data-id="${esc(c.id)}" aria-label="אפשרויות לשיחה">${ico('more')}</button></div>`).join('');
-  const att = CH.att || [];
+  const att = CH.att || [], docs = CH.docs || [];
   const comp = `<form class="cl-comp" data-form="aiSend"><div class="cl-box">
+      ${docs.length ? `<div class="cl-atts">${docs.map((d, i) => `<span class="cl-doc">${ico('file')}<span>${esc(d.name)}</span>${d.cut ? '<small>חלק מהקובץ</small>' : ''}<button type="button" data-act="aiUndoc" data-i="${i}" aria-label="הסרת הקובץ">${ico('x')}</button></span>`).join('')}</div>` : ''}
       ${att.length ? `<div class="cl-atts">${att.map((a, i) => `<span class="cl-att-i"><img src="${a.thumb}" alt="צילום מסך ${i + 1}"><button type="button" data-act="aiUnatt" data-i="${i}" aria-label="הסרת התמונה">${ico('x')}</button></span>`).join('')}</div>` : ''}
       <textarea id="clIn" rows="1" placeholder="${CH.msgs.length ? 'תשובה ל־Claude…' : 'במה אפשר לעזור?'}" aria-label="הודעה ל־Claude" ${DB.ai.connected ? '' : 'disabled'}>${esc(CH.draft)}</textarea>
       <div class="cl-row">
-        <button type="button" class="ibtn sm cl-clip" data-act="aiAttach" aria-label="צירוף צילום מסך" title="צירוף צילום מסך (אפשר גם להדביק או לגרור)" ${DB.ai.connected ? '' : 'disabled'}>${ico('attach')}</button>
-        <input type="file" id="clFile" accept="image/*" multiple hidden>
+        <button type="button" class="ibtn sm cl-clip" data-act="aiAttach" aria-label="צירוף קובץ או תמונה" title="צירוף קובץ או תמונה: מצגת, Word, Excel, PDF או צילום מסך (אפשר גם לגרור)" ${DB.ai.connected ? '' : 'disabled'}>${ico('attach')}</button>
+        <input type="file" id="clFile" accept="image/*,.pptx,.docx,.xlsx,.xls,.csv,.pdf,.txt,.md" multiple hidden>
         <select id="clModel" data-change="aiModel" aria-label="מודל">${Object.entries(MODELS).map(([k, x]) => `<option value="${k}" ${k === m ? 'selected' : ''} ${k === 'opus' && opusOff() ? 'disabled' : ''}>${x.s}</option>`).join('')}</select>
         <button class="cl-send" type="submit" aria-label="שליחה" ${CH.busy || !DB.ai.connected ? 'disabled' : ''}>${CH.busy ? '<span class="spin"></span>' : ico('up')}</button>
       </div></div>
@@ -1894,12 +1899,14 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('submit', e => {
   if (!e.target.closest('[data-form="aiSend"]')) return;
-  e.preventDefault(); const t = CH.draft.trim(); if (t || CH.att.length) sendAI(t);
+  e.preventDefault(); const t = CH.draft.trim(); if (CH.reading) return toast('רגע, עוד קורא את הקובץ'); if (t || CH.att.length || CH.docs.length) sendAI(t);
 });
 
 async function sendAI(text) {
   if (CH.busy) return;
-  const att = CH.att.splice(0);
+  const att = CH.att.splice(0), docs = CH.docs.splice(0);
+  // attached files travel inside the message as text, so Claude reads their content
+  if (docs.length) text = (text || 'קראו את הקובץ המצורף ותגידו לי מה יש בו.') + docs.map(d => `\n\n[קובץ מצורף: ${d.name}]\n${d.text}\n[סוף הקובץ]`).join('');
   CH.busy = true; CH.draft = '';
   CH.msgs.push({ role:'user', text: text || 'מה רואים פה?', ...(att.length ? { images: att.map(a => a.thumb) } : {}) });
   const reply = { role:'assistant', parts:[], streaming:true, model:pickModel() };
@@ -2229,7 +2236,7 @@ function slideLayout(spec, sl, i) {
 /* ----- the real PowerPoint file ----- */
 function buildPptx(PptxGenJS, spec, imgs = {}) {
   const P = deckPal(spec), p = new PptxGenJS();
-  p.layout = 'LAYOUT_WIDE'; p.rtlMode = true; p.title = spec.title; p.author = 'מועצת התלמידים · תכני חיפה';
+  p.layout = 'LAYOUT_WIDE'; p.rtlMode = true; p.title = spec.title; p.author = 'מועצת התלמידים · טכני חיפה';
   const F = 'Arial', tr = a => a == null ? undefined : Math.round((1 - a) * 100), nm = n => n ? '!!' + n : undefined;
   const CHART = { bar:p.ChartType.bar, line:p.ChartType.line, pie:p.ChartType.pie, doughnut:p.ChartType.doughnut };
   spec.slides.forEach((sl, i) => {
@@ -2321,7 +2328,7 @@ function buildDocx(D, spec) {
     } else kids.push(para(b.text));
   }
   return new D.Document({
-    creator:'מועצת התלמידים · תכני חיפה', title:spec.title,
+    creator:'מועצת התלמידים · טכני חיפה', title:spec.title,
     styles:{ default:{ document:{ run:{ font:F, size:23, sizeComplexScript:23, rightToLeft:true }, paragraph:{ bidirectional:true } } } },
     numbering:{ config:[{ reference:'num', levels:[{ level:0, format:D.LevelFormat.DECIMAL, text:'%1.', alignment:D.AlignmentType.START, style:{ paragraph:{ indent:{ start:500, hanging:300 } } } }] }] },
     sections:[{ properties:{ page:{ margin:{ top:1200, bottom:1200, left:1300, right:1300 } } }, children:kids }],
@@ -2582,10 +2589,14 @@ document.addEventListener('submit', e => {
 });
 // a comment from the preview shows in the chat as a small chip with the request
 const NOTE_RE = /^\[הערה על "(.+?)" \((f[^)]+)\)(?:, (.+?): "([\s\S]*?)")?\] ([\s\S]*)$/;
+const DOC_RE = /\n*\[קובץ מצורף: ([^\]\n]+)\]\n[\s\S]*?\n\[סוף הקובץ\]/g;
 function userMsgHtml(m) {
   const n = m.text.match(NOTE_RE);
-  const imgs = (m.images || []).length ? `<div class="cm-imgs">${m.images.map(src => `<img src="${src}" alt="צילום מסך">`).join('')}</div>` : '';
-  if (!n) return `<div class="cm u">${imgs}${esc(m.text)}</div>`;
+  // attached files are shown as chips; their content stays out of the bubble
+  const names = []; const body = m.text.replace(DOC_RE, (_, name) => (names.push(name), ''));
+  const imgs = ((m.images || []).length ? `<div class="cm-imgs">${m.images.map(src => `<img src="${src}" alt="צילום מסך">`).join('')}</div>` : '')
+    + (names.length ? `<div class="cm-docs">${names.map(x => `<span class="cl-doc">${ico('file')}<span>${esc(x)}</span></span>`).join('')}</div>` : '');
+  if (!n) return `<div class="cm u">${imgs}${esc(body)}</div>`;
   return `<div class="cm u"><button class="note-chip" data-act="fpOpen" data-id="${esc(n[2])}">${ico('edit')}<span>${esc(n[1])}${n[3] ? ' · ' + esc(n[3]) : ''}</span></button>${esc(n[5])}</div>`;
 }
 
@@ -2629,7 +2640,81 @@ async function addImages(files) {
   }
   paintChat(); $('#clIn')?.focus();
 }
-document.addEventListener('change', e => { if (e.target.id === 'clFile') { addImages(e.target.files); e.target.value = ''; } });
+/* files: presentations, Word, Excel, CSV, PDF and text are read here in the browser, and their text is sent with the message */
+CH.docs = [];
+const DOC_MAX = 60000, DOC_LIBS = { xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', zip:'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', pdfWorker:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js' };
+const xmlDoc = s => new DOMParser().parseFromString(s, 'application/xml');
+const tags = (el, name) => [...el.getElementsByTagName('*')].filter(x => x.localName === name);
+const paras = (root, p, t) => tags(root, p).map(x => tags(x, t).map(y => y.textContent).join('')).filter(x => x.trim());
+async function readDoc(f) {
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (/^(txt|csv|md)$/.test(ext)) return await f.text();
+  if (/^xlsx?$/.test(ext)) {
+    await loadScript(DOC_LIBS.xlsx);
+    const wb = window.XLSX.read(await f.arrayBuffer(), { type:'array' });
+    return wb.SheetNames.map(n => `גיליון "${n}":\n${window.XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows:false })}`).join('\n\n');
+  }
+  if (ext === 'docx' || ext === 'pptx') {
+    if (!window.JSZip) await loadScript(DOC_LIBS.zip);
+    const zip = await window.JSZip.loadAsync(await f.arrayBuffer());
+    if (ext === 'docx') {
+      const body = xmlDoc(await zip.file('word/document.xml').async('string'));
+      // table rows become one line with | between the cells; other paragraphs one line each
+      const inTable = new Set(), out = [];
+      tags(body, 'tr').forEach(tr => { const cells = tags(tr, 'tc').filter(tc => tc.parentNode === tr); cells.forEach(tc => tags(tc, 'p').forEach(p => inTable.add(p)));
+        tr._line = cells.map(tc => tags(tc, 't').map(y => y.textContent).join(' ').trim()).join(' | '); });
+      const seen = new Set();
+      tags(body, 'p').forEach(p => {
+        if (!inTable.has(p)) { const t = tags(p, 't').map(y => y.textContent).join(''); if (t.trim()) out.push(t); return; }
+        let tr = p.parentNode; while (tr && tr.localName !== 'tr') tr = tr.parentNode;
+        if (tr && !seen.has(tr)) { seen.add(tr); if (tr._line.replace(/[| ]/g, '')) out.push(tr._line); }
+      });
+      return out.join('\n');
+    }
+    const num = n => +n.match(/(\d+)\.xml$/)[1];
+    const slides = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => num(a) - num(b));
+    const out = [];
+    for (const n of slides) {
+      const lines = paras(xmlDoc(await zip.file(n).async('string')), 'p', 't');
+      const note = zip.file(`ppt/notesSlides/notesSlide${num(n)}.xml`);
+      const notes = note ? paras(xmlDoc(await note.async('string')), 'p', 't').filter(x => !/^\d+$/.test(x.trim())) : [];
+      out.push(`שקף ${out.length + 1}:\n${lines.join('\n') || '(בלי טקסט)'}${notes.length ? `\nהערות דובר: ${notes.join(' ')}` : ''}`);
+    }
+    return out.join('\n\n');
+  }
+  if (ext === 'pdf') {
+    await loadScript(DOC_LIBS.pdf);
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = DOC_LIBS.pdfWorker;
+    const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise, out = [];
+    for (let i = 1; i <= pdf.numPages && out.join('').length < DOC_MAX; i++) {
+      const c = await (await pdf.getPage(i)).getTextContent();
+      out.push(`עמוד ${i}:\n${c.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('').trim()}`);
+    }
+    return out.join('\n\n');
+  }
+  throw new Error('type');
+}
+async function addDocs(files) {
+  CH.reading = (CH.reading || 0) + 1;
+  for (const f of files) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!/^(pptx|docx|xlsx|xls|csv|pdf|txt|md)$/.test(ext)) { toast(/^(ppt|doc)$/.test(ext) ? `"${f.name}" בפורמט ישן. שמרו אותו כ־${ext}x ונסו שוב.` : `אי אפשר לקרוא קובץ מסוג ${ext}`); continue; }
+    if (CH.docs.length >= 3) { toast('אפשר לצרף עד 3 קבצים בהודעה'); break; }
+    if (f.size > 25 * 1048576) { toast(`"${f.name}" גדול מדי (עד 25MB)`); continue; }
+    try {
+      let text = (await readDoc(f)).replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/\[סוף הקובץ\]/g, '(סוף הקובץ)').trim();
+      if (!text) { toast(`לא נמצא טקסט ב"${f.name}". אם זה מסמך סרוק, צרפו אותו כצילום מסך.`); continue; }
+      const room = Math.max(2000, DOC_MAX - CH.docs.reduce((a, d) => a + d.text.length, 0)), cut = text.length > room;
+      if (cut) text = text.slice(0, room) + '\n(הקובץ ארוך; כאן רק תחילתו)';
+      CH.docs.push({ name: f.name.replace(/[\[\]\n]/g, ' '), text, cut });
+      if (cut) toast(`"${f.name}" ארוך, Claude יקבל רק את תחילתו`);
+    } catch { toast(`לא הצלחתי לקרוא את "${f.name}"`); }
+  }
+  CH.reading--; paintChat(); $('#clIn')?.focus();
+}
+const addFiles = files => { const all = [...files], docs = all.filter(f => !/^image\//.test(f.type)); addImages(all); if (docs.length) addDocs(docs); };
+document.addEventListener('change', e => { if (e.target.id === 'clFile') { addFiles(e.target.files); e.target.value = ''; } });
 document.addEventListener('paste', e => {
   if (page !== 'ai' || aiTab !== 'chat' || !e.clipboardData) return;
   const files = [...e.clipboardData.files].filter(f => /^image\//.test(f.type));
@@ -2637,7 +2722,7 @@ document.addEventListener('paste', e => {
 });
 document.addEventListener('dragover', e => { if (e.target.closest?.('#cl') && [...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); $('#cl').classList.add('drop'); } });
 document.addEventListener('dragleave', e => { if (e.target.id === 'cl' || !e.relatedTarget) $('#cl')?.classList.remove('drop'); });
-document.addEventListener('drop', e => { if (!e.target.closest?.('#cl')) return; e.preventDefault(); $('#cl').classList.remove('drop'); addImages(e.dataTransfer.files); });
+document.addEventListener('drop', e => { if (!e.target.closest?.('#cl')) return; e.preventDefault(); $('#cl').classList.remove('drop'); addFiles(e.dataTransfer.files); });
 
 Object.assign(ACT, {
   fpOpen: b => openPanel(b.dataset.id),
@@ -2646,6 +2731,7 @@ Object.assign(ACT, {
   fpDown: b => download(b.dataset.id),
   aiAttach: () => $('#clFile')?.click(),
   aiUnatt: b => { CH.att.splice(+b.dataset.i, 1); paintChat(); },
+  aiUndoc: b => { CH.docs.splice(+b.dataset.i, 1); paintChat(); },
 });
 
 /* ===================== timetable ===================== */

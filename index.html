@@ -568,6 +568,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 .att th .att-d:hover{background:var(--acc-soft);color:var(--acc)}
 .att th .att-x{display:block;margin:2px auto 0;border:0;background:none;color:var(--mute);cursor:pointer;padding:3px;border-radius:5px;opacity:.55}
 .att th .att-x:hover,.att th .att-x:focus-visible{opacity:1;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}.att th .att-x svg{width:13px;height:13px;display:block}
+.who-t{display:flex;flex-direction:column;line-height:1.25}.who-t small{font-size:12px;color:var(--mute);font-weight:400}
+.flag-cls{font-size:.85em;color:var(--mute);white-space:nowrap}
 /* calendar */
 .cal{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 .chead{display:flex;align-items:center;gap:8px;margin-bottom:14px}.chead h2{font-size:18px;flex:1;text-align:center}
@@ -655,7 +657,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 const CONFIG = {
   school: 'טכני חיפה',
   schoolFull: 'טכני חיפה · המכללה הטכנולוגית לחיל האוויר',
-  maxAbsences: 3,
+  maxAbsences: 2,   // from 2 unexcused absences a talk with the facilitator is needed (Shai-Li and Dafna, Dec 2026)
   api: 'https://council-timetable.milestonesmp.workers.dev',             // login, members, votes, ...
   timetableApi: 'https://council-timetable.milestonesmp.workers.dev',    // Shahaf timetable
   defaultClass: '1',
@@ -1327,10 +1329,10 @@ function attendance() {
   const ppl = students().filter(p => p.status);
   const over = ppl.filter(p => absences(p.id) >= CONFIG.maxAbsences);
   $('#pacts').innerHTML = `<button class="btn" data-act="markAtt">${ico('clip')}רישום נוכחות לאסיפה</button>`;
-  return `${over.length ? `<p class="flag">${CONFIG.maxAbsences} היעדרויות לא מוצדקות או יותר: ${over.map(p => esc(p.name)).join(', ')}. לפי התקנון צריך לקבוע שיחה עם המנחה.</p>` : ''}
+  return `${over.length ? `<p class="flag">${CONFIG.maxAbsences} היעדרויות לא מוצדקות או יותר: ${over.map(p => `${esc(p.name)}${p.cls ? ` <small class="flag-cls">(${esc(p.cls)})</small>` : ''}`).join(', ')}. לפי התקנון צריך לקבוע שיחה עם המנחה.</p>` : ''}
     ${key}
     <section class="card" style="padding:6px 8px"><div class="scroll"><table class="tbl att"><thead><tr><th>שם</th>${DB.att.dates.map(d => `<th class="m"><button class="att-d" data-act="editAtt" data-d="${d}" title="עריכת הנוכחות של ${esc(dm(d))}">${esc(dm(d))}</button><button class="att-x" data-act="delAtt" data-d="${d}" aria-label="מחיקת התאריך ${esc(dm(d))} מהנוכחות" title="מחיקת התאריך">${ico('trash')}</button></th>`).join('')}<th class="m">היעדרויות</th><th>מצב</th></tr></thead><tbody>
-    ${ppl.map(p => { const r = DB.att.rows[p.id] || '', n = absences(p.id); return `<tr><td><span class="who">${av(p)}${nm(p)}</span></td>${DB.att.dates.map((d,i) => { const c = r[i] || '-'; return `<td class="m ${c}" title="${MARK[c][1]}">${MARK[c][0]}</td>`; }).join('')}<td class="m">${n}</td><td>${attStatus(n)}</td></tr>`; }).join('')}
+    ${ppl.map(p => { const r = DB.att.rows[p.id] || '', n = absences(p.id); return `<tr><td><span class="who">${av(p)}<span class="who-t">${nm(p)}${p.cls ? `<small>${esc(p.cls)}</small>` : ''}</span></span></td>${DB.att.dates.map((d,i) => { const c = r[i] || '-'; return `<td class="m ${c}" title="${MARK[c][1]}">${MARK[c][0]}</td>`; }).join('')}<td class="m">${n}</td><td>${attStatus(n)}</td></tr>`; }).join('')}
     </tbody></table></div></section>
     <p class="note-s" style="margin-top:8px">לחיצה על תאריך פותחת את הרישום שלו לעריכה, למשל כדי להפוך היעדרות למוצדקת.</p>`;
 }

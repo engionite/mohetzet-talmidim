@@ -684,9 +684,9 @@ const PERMS = [
   ['users.members','ניהול חברי המועצה: הוספה, סיסמאות ונעילה'],
   ['users.manage','ניהול הרשאות, תפקידים וגישה ל־Claude'],
 ];
-const PERM_COLS = [['secretariat','מזכירות'],['leader','ראש/ת קבוצה'],['member','חבר/ה']];
+const PERM_COLS = [['secretariat','מזכירות'],['leader','ראש/ת קבוצה'],['member','חבר/ה'],['staff','צוות מלווה']];
 
-const EMPTY = () => ({ people:[], att:{ dates:[], rows:{} }, security:{ minLen:10, lockAfter:5, sessionHours:8 }, perms:{ secretariat:[], leader:[], member:[] }, secRoles:[],
+const EMPTY = () => ({ people:[], att:{ dates:[], rows:{} }, security:{ minLen:10, lockAfter:5, sessionHours:8 }, perms:{ secretariat:[], leader:[], member:[], staff:[] }, secRoles:[],
   votes:[], tasks:[], groups:[], events:[], news:[], internal:[], meetings:[], deadlines:[], proposals:[], site:{ hero:null, photos:[] },
   election:{ title:'', phase:'nominations', closes:'', roles:{}, voted:0, myBallot:null, tally:{} },
   ai:{ budget:101, spent:0, model:'sonnet', dailyCap:1.5, rules:{}, approvals:[], myToday:0, connected:false }, aiChats:[], requests:[], log:[] });
@@ -732,7 +732,7 @@ function can(p, key) {
   if (!p) return false;
   if (p.sys === 'admin') return true;
   if (key === 'users.manage') return false;
-  const cols = ['member', ...(isSec(p) ? ['secretariat'] : []), ...(isLeader(p) ? ['leader'] : [])];
+  const cols = ['member', ...(isSec(p) ? ['secretariat'] : []), ...(isLeader(p) ? ['leader'] : []), ...(p.status === 'staff' ? ['staff'] : [])];
   const ok = cols.some(c => DB.perms[c]?.includes(key));
   return key === 'ai.use' ? ok && !!p.ai : ok;
 }
@@ -1210,7 +1210,7 @@ Object.assign(ACT, {
 
 /* ----- votes ----- */
 const voteGroups = () => DB.groups.filter(g => g.leader === user.id && g.rules.leaderVotes);
-const canCreateVote = () => can(user,'votes.create') && (isSec(user) || user.sys === 'admin' || DB.perms.member.includes('votes.create')) || voteGroups().length > 0;
+const canCreateVote = () => can(user,'votes.create') && (isSec(user) || user.sys === 'admin' || user.status === 'staff' || DB.perms.member.includes('votes.create')) || voteGroups().length > 0;
 function votes() {
   if (canCreateVote()) $('#pacts').innerHTML = `<button class="btn" data-act="newVote">${ico('plus')}הצבעה חדשה</button>`;
   const mineV = myVotes(), list = mineV.filter(v => v.status === vTab);
@@ -1240,7 +1240,7 @@ Object.assign(ACT, {
   vTab: b => { vTab = b.dataset.t; content.innerHTML = votes(); },
   closeVote: b => confirmBox('סגירת ההצבעה', 'ההצבעה תיסגר עכשיו והתוצאות יוצגו לכולם.', async () => { try { await act('vote.close', { id:b.dataset.id }); rerender(); } catch { return false; } }, 'סגירה', false),
   newVote: () => {
-    const full = can(user,'votes.create') && (isSec(user) || user.sys === 'admin' || DB.perms.member.includes('votes.create'));
+    const full = can(user,'votes.create') && (isSec(user) || user.sys === 'admin' || user.status === 'staff' || DB.perms.member.includes('votes.create'));
     const auds = [...(full ? [['all','כל המועצה'],['reps','נציגי כיתות בלבד'],['sec','המזכירות']] : []), ...(full ? DB.groups : voteGroups()).map(g => ['group:' + g.id, 'קבוצה: ' + g.name])];
     openDialog('הצבעה חדשה', `
       <label class="f">השאלה<input id="nvTitle" required maxlength="90"></label>
@@ -1645,9 +1645,9 @@ document.addEventListener('input', e => {
 function perms() {
   const holders = r => DB.people.filter(p => p.role === r);
   return `<section class="card"><h2>מה כל דרג רשאי לעשות</h2>
-    <p class="note-s" style="margin-bottom:10px">ההרשאות מצטברות: חבר/ת מזכירות שהוא/היא גם ראש/ת קבוצה מקבל/ת את שתי העמודות. למנהלי מערכת מותר הכול.</p>
+    <p class="note-s" style="margin-bottom:10px">ההרשאות מצטברות: חבר/ת מזכירות שהוא/היא גם ראש/ת קבוצה מקבל/ת את שתי העמודות. "צוות מלווה" הם המבוגרים שמלווים את המועצה (למשל המנחה). למנהלי מערכת מותר הכול.</p>
     <div class="scroll"><table class="tbl perm"><thead><tr><th>הרשאה</th><th>מנהל/ת</th>${PERM_COLS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
-    ${PERMS.map(([k, l]) => `<tr><td>${esc(l)}</td><td><input type="checkbox" checked disabled aria-label="מנהל/ת: ${esc(l)}"></td>${PERM_COLS.map(([c, cl]) => `<td><input type="checkbox" data-change="setPerm" data-c="${c}" data-k="${k}" ${DB.perms[c].includes(k) ? 'checked' : ''} ${k === 'users.manage' ? 'disabled' : ''} aria-label="${cl}: ${esc(l)}"></td>`).join('')}</tr>`).join('')}
+    ${PERMS.map(([k, l]) => `<tr><td>${esc(l)}</td><td><input type="checkbox" checked disabled aria-label="מנהל/ת: ${esc(l)}"></td>${PERM_COLS.map(([c, cl]) => `<td><input type="checkbox" data-change="setPerm" data-c="${c}" data-k="${k}" ${(DB.perms[c] || []).includes(k) ? 'checked' : ''} ${k === 'users.manage' ? 'disabled' : ''} aria-label="${cl}: ${esc(l)}"></td>`).join('')}</tr>`).join('')}
     </tbody></table></div>
     <p class="note-s" style="margin-top:10px">ניהול משתמשים וסיסמאות שמור למנהלי מערכת בלבד. גישה לעוזר ה־AI דורשת גם הרשאה כאן וגם גישה אישית בכרטיס של החבר/ה.</p></section>
   <section class="card"><h2>תפקידי המזכירות</h2>

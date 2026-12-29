@@ -570,6 +570,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 .att th .att-x:hover,.att th .att-x:focus-visible{opacity:1;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}.att th .att-x svg{width:13px;height:13px;display:block}
 .who-t{display:flex;flex-direction:column;line-height:1.25}.who-t small{font-size:12px;color:var(--mute);font-weight:400}
 .flag-cls{font-size:.85em;color:var(--mute);white-space:nowrap}
+.mins{margin-top:14px}.min{border-top:1px solid var(--line);padding:12px 0}.min:first-of-type{border-top:0}.min-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.min-h .btn{margin-inline-start:auto}.min-t{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 /* calendar */
 .cal{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 .chead{display:flex;align-items:center;gap:8px;margin-bottom:14px}.chead h2{font-size:18px;flex:1;text-align:center}
@@ -686,7 +687,7 @@ const PERMS = [
 ];
 const PERM_COLS = [['secretariat','מזכירות'],['leader','ראש/ת קבוצה'],['member','חבר/ה'],['staff','צוות מלווה']];
 
-const EMPTY = () => ({ people:[], att:{ dates:[], rows:{} }, security:{ minLen:10, lockAfter:5, sessionHours:8 }, perms:{ secretariat:[], leader:[], member:[], staff:[] }, secRoles:[],
+const EMPTY = () => ({ people:[], att:{ dates:[], rows:{} }, minutes:[], security:{ minLen:10, lockAfter:5, sessionHours:8 }, perms:{ secretariat:[], leader:[], member:[], staff:[] }, secRoles:[],
   votes:[], tasks:[], groups:[], events:[], news:[], internal:[], meetings:[], deadlines:[], proposals:[], site:{ hero:null, photos:[] },
   election:{ title:'', phase:'nominations', closes:'', roles:{}, voted:0, myBallot:null, tally:{} },
   ai:{ budget:101, spent:0, model:'sonnet', dailyCap:1.5, rules:{}, approvals:[], myToday:0, connected:false }, aiChats:[], requests:[], log:[] });
@@ -1324,7 +1325,8 @@ function attendance() {
       <div class="stat"><small>אסיפות במחצית</small><b>${DB.att.dates.length}</b><span>נכחת ב־${[...row].filter(c => c === 'p').length}</span></div></div>
       <section class="card"><h2>הנוכחות שלך</h2>
       ${DB.att.dates.map((d,i) => [d, row[i]]).reverse().map(([d, c]) => `<div class="li"><div class="t"><b>${esc(wdShort(d))}, ${esc(dm(d))}</b></div><span class="pill ${c === 'p' ? 'ok' : c === 'a' ? 'bad' : c === 'e' ? 'warn' : 'n'}">${MARK[c || '-'][1]}</span></div>`).join('')}
-      <p class="note-s" style="margin-top:10px">את הנוכחות של כל החברים רואים רק מי שקיבלו הרשאה. טעות ברישום? לפנות למזכיר/ת המועצה.</p></section>`;
+      <p class="note-s" style="margin-top:10px">את הנוכחות של כל החברים רואים רק מי שקיבלו הרשאה. טעות ברישום? לפנות למזכיר/ת המועצה.</p></section>
+      ${minutesSection(false)}`;
   }
   const ppl = students().filter(p => p.status);
   const over = ppl.filter(p => absences(p.id) >= CONFIG.maxAbsences);
@@ -1334,7 +1336,27 @@ function attendance() {
     <section class="card" style="padding:6px 8px"><div class="scroll"><table class="tbl att"><thead><tr><th>שם</th>${DB.att.dates.map(d => `<th class="m"><button class="att-d" data-act="editAtt" data-d="${d}" title="עריכת הנוכחות של ${esc(dm(d))}">${esc(dm(d))}</button><button class="att-x" data-act="delAtt" data-d="${d}" aria-label="מחיקת התאריך ${esc(dm(d))} מהנוכחות" title="מחיקת התאריך">${ico('trash')}</button></th>`).join('')}<th class="m">היעדרויות</th><th>מצב</th></tr></thead><tbody>
     ${ppl.map(p => { const r = DB.att.rows[p.id] || '', n = absences(p.id); return `<tr><td><span class="who">${av(p)}<span class="who-t">${nm(p)}${p.cls ? `<small>${esc(p.cls)}</small>` : ''}</span></span></td>${DB.att.dates.map((d,i) => { const c = r[i] || '-'; return `<td class="m ${c}" title="${MARK[c][1]}">${MARK[c][0]}</td>`; }).join('')}<td class="m">${n}</td><td>${attStatus(n)}</td></tr>`; }).join('')}
     </tbody></table></div></section>
-    <p class="note-s" style="margin-top:8px">לחיצה על תאריך פותחת את הרישום שלו לעריכה, למשל כדי להפוך היעדרות למוצדקת.</p>`;
+    <p class="note-s" style="margin-top:8px">לחיצה על תאריך פותחת את הרישום שלו לעריכה, למשל כדי להפוך היעדרות למוצדקת.</p>
+    ${minutesSection(true)}`;
+}
+// Meeting summaries (פרוטוקולים): one per recorded meeting, written after its attendance. Every member reads them.
+const minuteOf = d => (DB.minutes || []).find(m => m.date === d);
+function minutesSection(edit) {
+  const dates = [...DB.att.dates].reverse().filter(d => edit || minuteOf(d));
+  if (!dates.length) return edit ? '' : `<section class="card"><h2>סיכומי אסיפות</h2><p class="empty" style="padding:8px 0">עדיין אין סיכומים.</p></section>`;
+  return `<section class="card mins"><h2>סיכומי אסיפות <span class="note-s">${(DB.minutes || []).length}</span></h2>
+    ${dates.map(d => { const m = minuteOf(d), by = m && DB.people.find(p => p.id === m.by);
+      return `<article class="min"><div class="min-h"><b>${esc(wdShort(d))}, ${esc(dm(d))}</b>${m ? `<span class="note-s">${by ? esc(by.name) + ' · ' : ''}${esc(dmt(m.updated))}</span>` : ''}
+        ${edit ? `<button class="btn ghost sm" data-act="editMin" data-d="${d}">${m ? 'עריכה' : 'הוספת סיכום'}</button>` : ''}</div>
+        ${m ? `<div class="min-t">${esc(m.text)}</div>` : `<p class="note-s">אין עדיין סיכום לאסיפה הזאת.</p>`}</article>`; }).join('')}</section>`;
+}
+function minDialog(d) {
+  const m = minuteOf(d);
+  openDialog(`סיכום האסיפה · ${esc(wdShort(d))}, ${esc(dm(d))}`, `
+    <label class="f">סיכום / פרוטוקול<textarea id="minText" rows="12" maxlength="20000" placeholder="נושאים שעלו, החלטות, משימות להמשך ומי אחראי/ת">${esc(m?.text || '')}</textarea></label>
+    <p class="note-s">כל חברי המועצה יכולים לקרוא את הסיכום.${m ? ' כדי למחוק אותו, מרוקנים את השדה ושומרים.' : ''}</p>`,
+  async () => { const text = $('#minText').value.trim(); if (!text && !m) return;
+    try { await act('minutes.save', { date:d, text }); rerender(); toast(text ? 'הסיכום נשמר' : 'הסיכום נמחק'); } catch { return false; } });
 }
 // Record a meeting, or open a date that was already recorded: the dialog fills in the saved marks and saving updates them
 const savedMark = (date, uid) => { const i = DB.att.dates.indexOf(date); return i < 0 ? '' : ((DB.att.rows[uid] || '')[i] || '-'); };
@@ -1345,12 +1367,16 @@ function attDialog(date) {
     ${editing ? `<input type="hidden" id="atDate" value="${date}">` : `<label class="f">תאריך האסיפה<input type="date" id="atDate" value="${todayIso}" required></label>`}
     <p class="note-s" id="atNote" ${editing ? '' : 'hidden'}>${editing ? 'השינויים יחליפו את מה שנשמר לתאריך הזה.' : 'לתאריך הזה כבר יש רישום. הוא נטען כאן, והשמירה תעדכן אותו.'}</p>
     <div style="display:grid;gap:8px;max-height:46vh;overflow-y:auto">${ppl.map(p => `<div class="li" style="padding:6px 0">${av(p)}<div class="t">${nm(p)}<span>${esc(p.cls || '')}</span></div>
-      <select id="at-${p.id}" style="width:auto" aria-label="נוכחות: ${esc(p.name)}">${opts(editing ? savedMark(date, p.id) : 'p', editing)}</select></div>`).join('')}</div>`,
+      <select id="at-${p.id}" style="width:auto" aria-label="נוכחות: ${esc(p.name)}">${opts(editing ? savedMark(date, p.id) : 'p', editing)}</select></div>`).join('')}</div>
+    <label class="f" style="margin-top:6px">סיכום / פרוטוקול האסיפה <span class="note-s">(לא חובה, אפשר להוסיף גם אחר כך)</span><textarea id="atMin" rows="5" maxlength="20000" placeholder="נושאים שעלו, החלטות, משימות להמשך">${esc((editing && minuteOf(date)?.text) || '')}</textarea></label>`,
   async () => {
     const d = $('#atDate').value; if (!d) return false;
     const update = DB.att.dates.includes(d);
     const codes = Object.fromEntries(ppl.map(p => [p.id, $('#at-' + p.id).value]));
-    try { await act('att.mark', { date:d, codes, update }); rerender(); toast(update ? 'הנוכחות עודכנה' : 'הנוכחות נשמרה'); } catch { return false; }
+    const text = $('#atMin').value.trim(), oldText = minuteOf(d)?.text || '';
+    try { await act('att.mark', { date:d, codes, update });
+      if (text !== oldText && (text || oldText)) await act('minutes.save', { date:d, text });
+      rerender(); toast(update ? 'הנוכחות עודכנה' : 'הנוכחות נשמרה'); } catch { return false; }
   }, { ok: editing ? 'שמירת השינויים' : 'שמירת הנוכחות' });
 }
 // picking a date that already has a record loads it, instead of failing on save
@@ -1366,8 +1392,9 @@ document.addEventListener('change', e => {
 Object.assign(ACT, {
   markAtt: () => attDialog(null),
   editAtt: b => attDialog(b.dataset.d),
+  editMin: b => minDialog(b.dataset.d),
   delAtt: b => { const d = b.dataset.d;
-    confirmBox('מחיקת תאריך מהנוכחות', `הרישום של ${esc(wdShort(d))}, ${esc(dm(d))} יימחק לכל החברים, כולל ההיעדרויות שנספרו בו. אי אפשר לבטל את זה.`,
+    confirmBox('מחיקת תאריך מהנוכחות', `הרישום של ${esc(wdShort(d))}, ${esc(dm(d))} יימחק לכל החברים, כולל ההיעדרויות שנספרו בו${minuteOf(d) ? ' וסיכום האסיפה' : ''}. אי אפשר לבטל את זה.`,
       async () => { try { await act('att.delete', { date:d }); rerender(); toast('התאריך נמחק מהנוכחות'); } catch { return false; } }, 'מחיקה'); },
 });
 
